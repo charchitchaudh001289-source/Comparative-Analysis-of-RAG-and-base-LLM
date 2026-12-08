@@ -1,0 +1,1360 @@
+{
+    "total_questions": 148,
+    "overall_paired": {
+        "exact_match": {
+            "n": 148,
+            "base_mean": 0.0541,
+            "rag_mean": 0.1824,
+            "mean_diff": 0.1284,
+            "diff_sd": 0.374,
+            "ci_95_low": 0.0681,
+            "ci_95_high": 0.1886,
+            "significant_95": true,
+            "rag_wins": 21,
+            "ties": 125,
+            "rag_losses": 2
+        },
+        "token_f1": {
+            "n": 148,
+            "base_mean": 0.1959,
+            "rag_mean": 0.428,
+            "mean_diff": 0.232,
+            "diff_sd": 0.384,
+            "ci_95_low": 0.1702,
+            "ci_95_high": 0.2939,
+            "significant_95": true,
+            "rag_wins": 111,
+            "ties": 6,
+            "rag_losses": 31
+        },
+        "semantic_similarity": {
+            "n": 148,
+            "base_mean": 0.5312,
+            "rag_mean": 0.5977,
+            "mean_diff": 0.0666,
+            "diff_sd": 0.4982,
+            "ci_95_low": -0.0137,
+            "ci_95_high": 0.1468,
+            "significant_95": false,
+            "rag_wins": 91,
+            "ties": 3,
+            "rag_losses": 54
+        },
+        "factual_correctness": {
+            "n": 148,
+            "base_mean": 3.7365,
+            "rag_mean": 3.6014,
+            "mean_diff": -0.1351,
+            "diff_sd": 2.8107,
+            "ci_95_low": -0.588,
+            "ci_95_high": 0.3177,
+            "significant_95": false,
+            "rag_wins": 48,
+            "ties": 47,
+            "rag_losses": 53
+        },
+        "completeness": {
+            "n": 148,
+            "base_mean": 3.8784,
+            "rag_mean": 3.4595,
+            "mean_diff": -0.4189,
+            "diff_sd": 2.738,
+            "ci_95_low": -0.86,
+            "ci_95_high": 0.0222,
+            "significant_95": false,
+            "rag_wins": 48,
+            "ties": 36,
+            "rag_losses": 64
+        },
+        "relevance": {
+            "n": 148,
+            "base_mean": 3.7568,
+            "rag_mean": 3.6014,
+            "mean_diff": -0.1554,
+            "diff_sd": 2.7398,
+            "ci_95_low": -0.5968,
+            "ci_95_high": 0.286,
+            "significant_95": false,
+            "rag_wins": 68,
+            "ties": 23,
+            "rag_losses": 57
+        }
+    },
+    "by_category": {
+        "Direct_Factual": {
+            "exact_match": {
+                "n": 42,
+                "base_mean": 0.1905,
+                "rag_mean": 0.1667,
+                "mean_diff": -0.0238,
+                "diff_sd": 0.2694,
+                "ci_95_low": -0.1078,
+                "ci_95_high": 0.0602,
+                "significant_95": false,
+                "rag_wins": 1,
+                "ties": 39,
+                "rag_losses": 2
+            },
+            "token_f1": {
+                "n": 42,
+                "base_mean": 0.3858,
+                "rag_mean": 0.499,
+                "mean_diff": 0.1132,
+                "diff_sd": 0.395,
+                "ci_95_low": -0.0099,
+                "ci_95_high": 0.2363,
+                "significant_95": false,
+                "rag_wins": 26,
+                "ties": 6,
+                "rag_losses": 10
+            },
+            "semantic_similarity": {
+                "n": 42,
+                "base_mean": 0.7071,
+                "rag_mean": 0.6828,
+                "mean_diff": -0.0243,
+                "diff_sd": 0.327,
+                "ci_95_low": -0.1263,
+                "ci_95_high": 0.0776,
+                "significant_95": false,
+                "rag_wins": 27,
+                "ties": 3,
+                "rag_losses": 12
+            },
+            "factual_correctness": {
+                "n": 42,
+                "base_mean": 3.8571,
+                "rag_mean": 4.0238,
+                "mean_diff": 0.1667,
+                "diff_sd": 2.5174,
+                "ci_95_low": -0.6179,
+                "ci_95_high": 0.9513,
+                "significant_95": false,
+                "rag_wins": 15,
+                "ties": 17,
+                "rag_losses": 10
+            },
+            "completeness": {
+                "n": 42,
+                "base_mean": 4.0714,
+                "rag_mean": 4.0,
+                "mean_diff": -0.0714,
+                "diff_sd": 2.3622,
+                "ci_95_low": -0.8076,
+                "ci_95_high": 0.6648,
+                "significant_95": false,
+                "rag_wins": 14,
+                "ties": 17,
+                "rag_losses": 11
+            },
+            "relevance": {
+                "n": 42,
+                "base_mean": 3.9762,
+                "rag_mean": 4.0714,
+                "mean_diff": 0.0952,
+                "diff_sd": 2.3039,
+                "ci_95_low": -0.6228,
+                "ci_95_high": 0.8133,
+                "significant_95": false,
+                "rag_wins": 22,
+                "ties": 9,
+                "rag_losses": 11
+            }
+        },
+        "Multi_Step": {
+            "exact_match": {
+                "n": 25,
+                "base_mean": 0.0,
+                "rag_mean": 0.0,
+                "mean_diff": 0.0,
+                "diff_sd": 0.0,
+                "ci_95_low": 0.0,
+                "ci_95_high": 0.0,
+                "significant_95": false,
+                "rag_wins": 0,
+                "ties": 25,
+                "rag_losses": 0
+            },
+            "token_f1": {
+                "n": 25,
+                "base_mean": 0.1115,
+                "rag_mean": 0.1478,
+                "mean_diff": 0.0363,
+                "diff_sd": 0.1582,
+                "ci_95_low": -0.0291,
+                "ci_95_high": 0.1017,
+                "significant_95": false,
+                "rag_wins": 14,
+                "ties": 0,
+                "rag_losses": 11
+            },
+            "semantic_similarity": {
+                "n": 25,
+                "base_mean": 0.6066,
+                "rag_mean": 0.2426,
+                "mean_diff": -0.364,
+                "diff_sd": 0.3079,
+                "ci_95_low": -0.4912,
+                "ci_95_high": -0.2369,
+                "significant_95": true,
+                "rag_wins": 5,
+                "ties": 0,
+                "rag_losses": 20
+            },
+            "factual_correctness": {
+                "n": 25,
+                "base_mean": 4.6,
+                "rag_mean": 1.96,
+                "mean_diff": -2.64,
+                "diff_sd": 2.2338,
+                "ci_95_low": -3.5627,
+                "ci_95_high": -1.7173,
+                "significant_95": true,
+                "rag_wins": 2,
+                "ties": 4,
+                "rag_losses": 19
+            },
+            "completeness": {
+                "n": 25,
+                "base_mean": 4.68,
+                "rag_mean": 1.72,
+                "mean_diff": -2.96,
+                "diff_sd": 1.8367,
+                "ci_95_low": -3.7186,
+                "ci_95_high": -2.2014,
+                "significant_95": true,
+                "rag_wins": 1,
+                "ties": 2,
+                "rag_losses": 22
+            },
+            "relevance": {
+                "n": 25,
+                "base_mean": 4.64,
+                "rag_mean": 1.92,
+                "mean_diff": -2.72,
+                "diff_sd": 2.1119,
+                "ci_95_low": -3.5923,
+                "ci_95_high": -1.8477,
+                "significant_95": true,
+                "rag_wins": 3,
+                "ties": 2,
+                "rag_losses": 20
+            }
+        },
+        "Reasoning_Across_Facts": {
+            "exact_match": {
+                "n": 51,
+                "base_mean": 0.0,
+                "rag_mean": 0.0,
+                "mean_diff": 0.0,
+                "diff_sd": 0.0,
+                "ci_95_low": 0.0,
+                "ci_95_high": 0.0,
+                "significant_95": false,
+                "rag_wins": 0,
+                "ties": 51,
+                "rag_losses": 0
+            },
+            "token_f1": {
+                "n": 51,
+                "base_mean": 0.1361,
+                "rag_mean": 0.3007,
+                "mean_diff": 0.1646,
+                "diff_sd": 0.199,
+                "ci_95_low": 0.1086,
+                "ci_95_high": 0.2206,
+                "significant_95": true,
+                "rag_wins": 42,
+                "ties": 0,
+                "rag_losses": 9
+            },
+            "semantic_similarity": {
+                "n": 51,
+                "base_mean": 0.6323,
+                "rag_mean": 0.5593,
+                "mean_diff": -0.073,
+                "diff_sd": 0.3077,
+                "ci_95_low": -0.1595,
+                "ci_95_high": 0.0136,
+                "significant_95": false,
+                "rag_wins": 29,
+                "ties": 0,
+                "rag_losses": 22
+            },
+            "factual_correctness": {
+                "n": 51,
+                "base_mean": 3.8824,
+                "rag_mean": 3.2353,
+                "mean_diff": -0.6471,
+                "diff_sd": 2.4886,
+                "ci_95_low": -1.3471,
+                "ci_95_high": 0.053,
+                "significant_95": false,
+                "rag_wins": 12,
+                "ties": 15,
+                "rag_losses": 24
+            },
+            "completeness": {
+                "n": 51,
+                "base_mean": 4.098,
+                "rag_mean": 2.9608,
+                "mean_diff": -1.1373,
+                "diff_sd": 2.2717,
+                "ci_95_low": -1.7763,
+                "ci_95_high": -0.4982,
+                "significant_95": true,
+                "rag_wins": 12,
+                "ties": 8,
+                "rag_losses": 31
+            },
+            "relevance": {
+                "n": 51,
+                "base_mean": 3.9216,
+                "rag_mean": 3.2157,
+                "mean_diff": -0.7059,
+                "diff_sd": 2.4024,
+                "ci_95_low": -1.3817,
+                "ci_95_high": -0.03,
+                "significant_95": true,
+                "rag_wins": 20,
+                "ties": 5,
+                "rag_losses": 26
+            }
+        },
+        "Unanswerable": {
+            "exact_match": {
+                "n": 30,
+                "base_mean": 0.0,
+                "rag_mean": 0.6667,
+                "mean_diff": 0.6667,
+                "diff_sd": 0.4795,
+                "ci_95_low": 0.4876,
+                "ci_95_high": 0.8457,
+                "significant_95": true,
+                "rag_wins": 20,
+                "ties": 10,
+                "rag_losses": 0
+            },
+            "token_f1": {
+                "n": 30,
+                "base_mean": 0.1021,
+                "rag_mean": 0.7782,
+                "mean_diff": 0.6762,
+                "diff_sd": 0.415,
+                "ci_95_low": 0.5212,
+                "ci_95_high": 0.8312,
+                "significant_95": true,
+                "rag_wins": 29,
+                "ties": 0,
+                "rag_losses": 1
+            },
+            "semantic_similarity": {
+                "n": 30,
+                "base_mean": 0.05,
+                "rag_mean": 0.8399,
+                "mean_diff": 0.7898,
+                "diff_sd": 0.3437,
+                "ci_95_low": 0.6615,
+                "ci_95_high": 0.9182,
+                "significant_95": true,
+                "rag_wins": 30,
+                "ties": 0,
+                "rag_losses": 0
+            },
+            "factual_correctness": {
+                "n": 30,
+                "base_mean": 2.6,
+                "rag_mean": 5.0,
+                "mean_diff": 2.4,
+                "diff_sd": 1.9046,
+                "ci_95_low": 1.6887,
+                "ci_95_high": 3.1113,
+                "significant_95": true,
+                "rag_wins": 19,
+                "ties": 11,
+                "rag_losses": 0
+            },
+            "completeness": {
+                "n": 30,
+                "base_mean": 2.5667,
+                "rag_mean": 5.0,
+                "mean_diff": 2.4333,
+                "diff_sd": 1.8323,
+                "ci_95_low": 1.749,
+                "ci_95_high": 3.1177,
+                "significant_95": true,
+                "rag_wins": 21,
+                "ties": 9,
+                "rag_losses": 0
+            },
+            "relevance": {
+                "n": 30,
+                "base_mean": 2.4333,
+                "rag_mean": 5.0,
+                "mean_diff": 2.5667,
+                "diff_sd": 1.7157,
+                "ci_95_low": 1.9259,
+                "ci_95_high": 3.2074,
+                "significant_95": true,
+                "rag_wins": 23,
+                "ties": 7,
+                "rag_losses": 0
+            }
+        }
+    },
+    "operational": {
+        "latency_sec": {
+            "base_mean": 7.107,
+            "base_median": 3.414,
+            "rag_retrieval_mean": 0.328,
+            "rag_generation_mean": 1.534,
+            "rag_total_mean": 1.862,
+            "rag_total_median": 1.027,
+            "paired_diff": {
+                "n": 148,
+                "base_mean": 7.1067,
+                "rag_mean": 1.862,
+                "mean_diff": -5.2447,
+                "diff_sd": 9.3428,
+                "ci_95_low": -6.7499,
+                "ci_95_high": -3.7394,
+                "significant_95": true,
+                "rag_wins": 41,
+                "ties": 0,
+                "rag_losses": 107
+            }
+        },
+        "tokens": {
+            "base_prompt_mean": 96.9,
+            "base_completion_mean": 449.9,
+            "rag_prompt_mean": 728.1,
+            "rag_completion_mean": 51.0,
+            "prompt_token_multiplier": 7.52,
+            "completion_token_multiplier": 0.11,
+            "total_base_prompt_tokens": 14334,
+            "total_base_completion_tokens": 66588,
+            "total_rag_prompt_tokens": 107763,
+            "total_rag_completion_tokens": 7553
+        }
+    },
+    "flagged_failure_cases": [
+        {
+            "id": "Q009",
+            "category": "Direct_Factual",
+            "question": "You are building a document ingestion pipeline in Python and need to install the standalone LangChain package that provides the MarkdownHeaderTextSplitter class. According to the basic usage documentation, what exact package name is installed via pip, and what is the exact Python data type of the individual elements returned when calling split_text?",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.069,
+            "rag_sem_sim": 0.024,
+            "min_retrieval_distance": 0.7694,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A incorrectly states that the information is unavailable. Answer B correctly identifies the pip package and the specific Python data type as requested, aligning perfectly with the ground truth."
+        },
+        {
+            "id": "Q019",
+            "category": "Multi_Step",
+            "question": "You need to build a two-stage Markdown chunking pipeline that first groups text by level-1 ('#') and level-2 ('##') headers while keeping the headers in the text, and then constrains each group to a maximum size of 250 characters with a 30-character overlap while preserving per-section header metadata. Tracing the documented workflow, what exact sequence of splitter classes, initialization parameters, and splitting methods must be called?",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.043,
+            "rag_sem_sim": -0.021,
+            "min_retrieval_distance": 0.5577,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "character_text_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a perfectly accurate and complete implementation of the requested workflow, correctly identifying the classes, initialization parameters, and methods. Answer B incorrectly states that the information is unavailable."
+        },
+        {
+            "id": "Q020",
+            "category": "Multi_Step",
+            "question": "A data engineer splits a Markdown string using markdown_splitter.split_text(markdown_document) and then loops over the resulting Document objects, passing each object's page_content string into text_splitter.split_text(...) on a RecursiveCharacterTextSplitter. Why does this approach break the intended metadata and overlap behavior, and what exact method call should replace split_text in the second stage?",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.063,
+            "rag_sem_sim": 0.082,
+            "min_retrieval_distance": 0.7082,
+            "sources": [
+                "knowledge-base.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "recursive_text_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive and accurate explanation of why the described approach fails and correctly identifies the solution (split_documents). Answer B incorrectly claims that the information is missing when it is common knowledge in the context of LangChain documentation and the provided ground truth."
+        },
+        {
+            "id": "Q021",
+            "category": "Multi_Step",
+            "question": "Consider the nested Markdown string: '# Foo\\n\\n    ## Bar\\n\\nHi this is Jim\\n\\nHi this is Joe\\n\\n ### Boo \\n\\n Hi this is Lance \\n\\n ## Baz\\n\\n Hi this is Molly'. When MarkdownHeaderTextSplitter processes this string with headers_to_split_on set to track '#', '##', and '###' as 'Header 1', 'Header 2', and 'Header 3', how does the metadata dictionary evolve across the three resulting Document chunks from start to finish?",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.067,
+            "rag_sem_sim": 0.116,
+            "min_retrieval_distance": 0.6331,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A accurately describes the step-by-step evolution of the metadata dictionary as it aligns perfectly with the ground truth. Answer B incorrectly claims that the information is missing, despite the question being answerable based on the behavior of the mentioned tool."
+        },
+        {
+            "id": "Q077",
+            "category": "Reasoning_Across_Facts",
+            "question": "The LangChain retrieval page explains that a typical retrieval pipeline is made of modular building blocks that can be swapped without rewriting the application's logic. Name the building blocks that the page describes, and for each of them give a short explanation of the role it plays in the pipeline.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.058,
+            "rag_sem_sim": 0.09,
+            "min_retrieval_distance": 0.9712,
+            "sources": [
+                "retrieval.mdx",
+                "messages.mdx",
+                "retrieval.mdx"
+            ],
+            "judge_reasoning": "Answer A failed to provide any information despite the information being readily available in LangChain documentation. Answer B correctly identified all components mentioned in the ground truth. It included an additional component (Rerankers), which was not strictly asked for, but it provided an accurate description of the core components requested."
+        },
+        {
+            "id": "Q080",
+            "category": "Reasoning_Across_Facts",
+            "question": "How does using MarkdownHeaderTextSplitter help maintain context during the retrieval phase of a RAG pipeline? Explain what information is attached to each chunk, why chunks that are grouped under shared headers keep related text together, and how this benefits a retriever that is searching for relevant passages. Please answer using only the information found in the documentation.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.14,
+            "rag_sem_sim": 0.126,
+            "min_retrieval_distance": 0.9012,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "retrieval.mdx"
+            ],
+            "judge_reasoning": "Answer A accurately describes the functionality of MarkdownHeaderTextSplitter as requested, aligning perfectly with the core concepts provided in the ground truth. Answer B incorrectly claims the information is missing."
+        },
+        {
+            "id": "Q103",
+            "category": "Direct_Factual",
+            "question": "In the Agentic RAG implementation walkthrough, the documentation defines a tool named fetch_documentation that retrieves external technical content. What specific decorator is applied to declare this Python function as a usable agent tool, and what exact parameter is passed to create_agent to grant the model execution access to it?",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.048,
+            "rag_sem_sim": 0.032,
+            "min_retrieval_distance": 0.8617,
+            "sources": [
+                "retrieval.mdx",
+                "context-engineering.mdx",
+                "knowledge-base.mdx"
+            ],
+            "judge_reasoning": "Answer A accurately identifies the @tool decorator and the tools parameter used in create_agent as specified in the ground truth. Answer B incorrectly states that the information is unavailable."
+        },
+        {
+            "id": "Q107",
+            "category": "Multi_Step",
+            "question": "In an Agentic RAG setup, retrieval is governed dynamically by model reasoning rather than a static pre-retrieval pipeline. Tracing the decision branches in the agent flowchart, describe the conditional logic loop the agent follows upon receiving user input, including the decision points determining whether to invoke a search tool, whether to return an answer, and under what condition it loops back to the LLM.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.092,
+            "rag_sem_sim": 0.258,
+            "min_retrieval_distance": 0.6409,
+            "sources": [
+                "retrieval.mdx",
+                "retrieval.mdx",
+                "retrieval.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a detailed, accurate, and structured explanation of the Agentic RAG loop, correctly identifying the decision points described in the ground truth while expanding on the technical implementation contextually. Answer B incorrectly claims the information is missing when it is well-established knowledge."
+        },
+        {
+            "id": "Q109",
+            "category": "Direct_Factual",
+            "question": "In LangChain's pipeline component specifications, various modules handle ingestion, vector transformation, and storage. What is the formal definition given for a 'Retriever' interface, and what input type does it accept to return relevant Document objects?",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.088,
+            "min_retrieval_distance": 1.0612,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A incorrectly states the information is missing. Answer B correctly identifies the definition of a Retriever as an interface for querying documents, identifies the string input type, and aligns perfectly with the ground truth while providing helpful context."
+        },
+        {
+            "id": "Q151",
+            "category": "Direct_Factual",
+            "question": "When a chatbot sends or receives a message, it needs a clear way to store the information about that message. What are the three main parts of a LangChain message? Please name only those three parts. This is for a chatbot test where every system will get the same question. Think about the situation described and find the one exact term or fact that answers it. You do not need to list other features, explain a full process, or add extra examples. Please give one clear answer so it is easy to check whether both chatbots answered correctly.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.276,
+            "min_retrieval_distance": 0.6638,
+            "sources": [
+                "messages.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A correctly identifies the three primary components of a LangChain message object (Role, Content, and additional_kwargs, which stores the metadata). Answer B incorrectly claims the information is missing when it is a foundational concept in LangChain."
+        },
+        {
+            "id": "Q152",
+            "category": "Reasoning_Across_Facts",
+            "question": "Imagine a chatbot that receives instructions from its developer, reads a user's question, asks an outside tool for information, and then gives an answer. Explain what SystemMessage, HumanMessage, AIMessage, and ToolMessage each do. How do these four message types work together during the conversation, and why is it important to keep their roles separate? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.059,
+            "rag_sem_sim": 0.078,
+            "min_retrieval_distance": 0.7579,
+            "sources": [
+                "models.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A provides no information, failing all criteria. Answer B accurately defines all four message types, explains their interaction in a logical flow, and provides the necessary context on why separating these roles is important, fulfilling all requirements of the prompt perfectly."
+        },
+        {
+            "id": "Q153",
+            "category": "Multi_Step",
+            "question": "Imagine you are building a simple chatbot from the beginning. Explain the steps for starting a chat model, creating a system message with instructions, creating a human message with the user's question, putting those messages together, and sending them to the model. What kind of message should the model return at the end? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.062,
+            "min_retrieval_distance": 0.8802,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A fails to provide any information despite the question being answerable with general knowledge of LLM frameworks. Answer B covers all the steps required in the ground truth accurately and explains them clearly in the requested tone."
+        },
+        {
+            "id": "Q158",
+            "category": "Multi_Step",
+            "question": "A chatbot project has three jobs: answering a single question, showing a long answer little by little, and testing many prompts. Explain step by step how you would decide which model method to use for each job. Describe how the inputs are sent, how the results are received, and how the application should handle each kind of response. Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.053,
+            "rag_sem_sim": 0.027,
+            "min_retrieval_distance": 0.9966,
+            "sources": [
+                "models.mdx",
+                "messages.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A incorrectly claims the question cannot be answered. Answer B correctly identifies the three methods (invoke/standard, stream, and batch), explains the steps for each as requested, and follows the ground truth perfectly while providing clear, helpful context."
+        },
+        {
+            "id": "Q159",
+            "category": "Reasoning_Across_Facts",
+            "question": "Suppose a user asks a chatbot for today's weather. The chatbot decides to use a weather tool, the tool returns a result, and the chatbot uses that result to answer. Explain the difference between a tool call inside an AIMessage and the ToolMessage that comes afterward. Why do they need to be connected using the same tool call ID? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.069,
+            "rag_sem_sim": 0.117,
+            "min_retrieval_distance": 0.8334,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a detailed, accurate, and easy-to-understand explanation that covers the roles of the messages, the importance of the ID, and practical examples. Answer B incorrectly claims that there is insufficient information to answer the question, despite the question being a standard conceptual topic in LLM development."
+        },
+        {
+            "id": "Q162",
+            "category": "Multi_Step",
+            "question": "Imagine you are starting a new Python application that needs to ask a chat model a question. Explain the steps for choosing a model provider, setting up the model using the initialization helper, preparing the question or messages, calling the model, and reading the result. What must be ready before the application can make a successful model request? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.061,
+            "rag_sem_sim": 0.027,
+            "min_retrieval_distance": 0.7955,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "context-engineering.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and easy-to-follow guide that fulfills all the requirements of the prompt and the ground truth. Answer B incorrectly claims that there is insufficient information to answer the question, failing entirely."
+        },
+        {
+            "id": "Q163",
+            "category": "Direct_Factual",
+            "question": "A chatbot must sometimes request information from an outside database or API instead of answering from its own generated text. What is the name of the model capability that lets it request the use of external tools? Give the capability name. This is for a chatbot test where every system will get the same question. Think about the situation described and find the one exact term or fact that answers it. You do not need to list other features, explain a full process, or add extra examples. Please give one clear answer .",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.222,
+            "min_retrieval_distance": 0.9673,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Function calling is the standard industry term synonymous with tool calling for this capability. Answer A provided the correct technical term, while Answer B incorrectly claimed it could not answer the question."
+        },
+        {
+            "id": "Q164",
+            "category": "Multi_Step",
+            "question": "A user wants a chatbot to read a PDF and describe what it contains. Explain step by step how to create a message that includes the user's written instruction and the PDF. Describe the different ways the PDF can be supplied, what extra information is needed when using encoded file data, and why the model provider's file requirements matter. Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.137,
+            "min_retrieval_distance": 0.9962,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A is comprehensive, accurate, and follows the instructions perfectly. It covers all aspects of the ground truth in a logical, step-by-step format. Answer B incorrectly claims that the information is unavailable."
+        },
+        {
+            "id": "Q166",
+            "category": "Direct_Factual",
+            "question": "Imagine you are setting up a chatbot and want to tell it how it should behave before a user starts asking questions. Which LangChain message type is used to give those starting instructions? Please give the name of that message type. Think about the situation described and find the one exact term or fact that answers it. You do not need to list other features, explain a full process, or add extra examples.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.426,
+            "min_retrieval_distance": 0.7071,
+            "sources": [
+                "messages.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A provides the exact term requested. Answer B incorrectly claims the information is missing and fails to provide the answer."
+        },
+        {
+            "id": "Q167",
+            "category": "Multi_Step",
+            "question": "A research project sends many questions to a chat model and wants to record how many tokens were used. Explain the steps for calling the model, checking whether token counts are included in the response, recording the input and output counts, and combining usage information from several calls. What limitation should the researcher remember when collecting these numbers? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.118,
+            "rag_sem_sim": 0.124,
+            "min_retrieval_distance": 0.9913,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A incorrectly claims there is insufficient information. Answer B provides a clear, accurate, and comprehensive guide that follows the steps requested by the user, adhering to the requirements of the ground truth while being easy to follow for a learner."
+        },
+        {
+            "id": "Q169",
+            "category": "Direct_Factual",
+            "question": "A researcher has many different prompts and wants to process several model requests efficiently rather than handling each one individually. Which main LangChain method is intended for processing multiple inputs? Give the method name. Think about the situation described and find the one exact term or fact that answers it. You do not need to list other features, explain a full process, or add extra examples.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.13,
+            "min_retrieval_distance": 1.1131,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A correctly identifies the 'batch' method as requested. Answer B incorrectly states that the information is unavailable."
+        },
+        {
+            "id": "Q176",
+            "category": "Reasoning_Across_Facts",
+            "question": "A chatbot stores the words a user sends, information about who sent them, and extra details about the model's response. Explain the difference between a message's role, content, and metadata. What kind of information belongs in each part, and how do these parts help the application understand and manage a conversation? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.059,
+            "rag_sem_sim": 0.254,
+            "min_retrieval_distance": 0.7412,
+            "sources": [
+                "models.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and easy-to-understand explanation of the concepts, including practical examples as requested. Answer B incorrectly claims that there is insufficient information to answer the question, despite it being a standard technical topic."
+        },
+        {
+            "id": "Q177",
+            "category": "Reasoning_Across_Facts",
+            "question": "Two chat model providers return similar answers, but the information inside their messages is arranged differently. Explain the difference between provider-specific content blocks and LangChain's standard content blocks. How does using a common format help developers work with different providers while still keeping access to the original message content? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.177,
+            "min_retrieval_distance": 0.8054,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and highly relevant explanation that directly addresses the user's prompt and aligns with the ground truth. Answer B incorrectly claims that there is insufficient information to answer the question, failing the prompt entirely."
+        },
+        {
+            "id": "Q179",
+            "category": "Multi_Step",
+            "question": "A user asks a chatbot one question, gets an answer, and then asks a follow-up question that depends on the first answer. Explain step by step how the application can keep the earlier messages, add the new question, and send the conversation back to the model. Why does the order of the messages matter? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.053,
+            "rag_sem_sim": 0.018,
+            "min_retrieval_distance": 0.9557,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A followed the instructions perfectly, explaining the process clearly and accurately based on the ground truth. Answer B claimed the question could not be answered, which is incorrect."
+        },
+        {
+            "id": "Q181",
+            "category": "Multi_Step",
+            "question": "You want a chatbot to show its answer little by little while it is being generated instead of waiting until the whole answer is ready. Explain the steps for using streaming, reading each new piece of text, showing it to the user, and joining the pieces into one complete message. What is different from getting one finished response? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": -0.019,
+            "min_retrieval_distance": 0.9546,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and easy-to-follow guide on streaming that covers all components of the ground truth in detail. Answer B incorrectly states that there is insufficient information provided, failing to answer the prompt entirely."
+        },
+        {
+            "id": "Q182",
+            "category": "Multi_Step",
+            "question": "A user wants a chatbot to describe a picture and has either a link to the picture or its encoded image data. Explain step by step how to build a user message containing both the written request and the image. What information is needed for each way of providing the image, and what should be checked before sending it to a model? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.047,
+            "rag_sem_sim": 0.12,
+            "min_retrieval_distance": 0.8336,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a canned response claiming the information is unavailable, despite it being a standard technical procedure. Answer B is excellent: it follows the requested step-by-step format, correctly identifies the requirements (URLs vs Base64 with MIME types), includes the necessary pre-checks, and explains the reasoning for every step clearly."
+        },
+        {
+            "id": "Q183",
+            "category": "Multi_Step",
+            "question": "A chatbot needs to save a conversation so the user can leave and come back later. Explain the steps for turning message objects into data that can be stored, saving that data, and turning it back into message objects when the user returns. What safety problem should the developer think about when loading saved data? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.111,
+            "rag_sem_sim": 0.14,
+            "min_retrieval_distance": 0.8638,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A accurately describes the serialization/deserialization process, storing data, and the security implications, following the prompt's instructions perfectly. Answer B incorrectly states that there is insufficient information to answer the question."
+        },
+        {
+            "id": "Q187",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer is choosing a model for an assistant that must follow instructions, answer difficult questions, and sometimes use outside tools. Explain how the model's abilities can affect how well the assistant works. Which different abilities should the developer think about, and why might a model that is good at ordinary text generation still be unsuitable for some agent tasks? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.167,
+            "rag_sem_sim": 0.158,
+            "min_retrieval_distance": 0.9148,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A provides no information, claiming it cannot answer the question. Answer B provides a comprehensive, accurate, and well-structured response that directly addresses all parts of the prompt, including explaining the specific abilities required and providing a practical example."
+        },
+        {
+            "id": "Q188",
+            "category": "Reasoning_Across_Facts",
+            "question": "A team is building a chatbot that must answer one question, show long answers as they are generated, and process many test questions. Compare the invoke, stream, and batch methods. Explain what each method is designed to do, how its results are received, and which method you would choose for each of these three situations. Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.062,
+            "min_retrieval_distance": 0.9869,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A fails to provide any information, claiming it is insufficient when the question is a standard technical request. Answer B correctly identifies the functions of invoke, stream, and batch, addresses all three scenarios provided in the prompt, and explains them in a clear, practical context."
+        },
+        {
+            "id": "Q189",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer wants to change from one chat model provider to another without rewriting the whole application. Explain how a shared model interface makes that easier. Why must the developer still check the settings and features supported by the new model, and what problems could happen if they assume every provider works in exactly the same way? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.071,
+            "rag_sem_sim": 0.136,
+            "min_retrieval_distance": 0.9244,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A provides an excellent, detailed, and accurate explanation that covers all parts of the user's prompt. Answer B incorrectly claims that the question cannot be answered."
+        },
+        {
+            "id": "Q190",
+            "category": "Reasoning_Across_Facts",
+            "question": "A chatbot needs to get current information from a database and then return a result that another program can read as structured data. Explain the difference between tool calling and structured output. What does each feature help the model do, how are they used for different purposes, and why might one application need both? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.125,
+            "rag_sem_sim": 0.138,
+            "min_retrieval_distance": 0.9709,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A is a refusal to answer despite the prompt being fully answerable with general knowledge about LLM development. Answer B provides a comprehensive, accurate, and highly relevant explanation that perfectly addresses all parts of the user's prompt, including the distinction between the two features, their synergy, and practical examples."
+        },
+        {
+            "id": "Q191",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer is choosing a model for an app that accepts pictures, audio, and long conversations. Explain how model capabilities and limits affect that choice. What can model profiles tell the developer, why should they check whether the model supports each kind of input, and why is it risky to assume that all models accept the same content? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.059,
+            "rag_sem_sim": 0.197,
+            "min_retrieval_distance": 0.8904,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and easy-to-understand explanation that addresses all parts of the prompt, including the importance of model profiles, input support, and memory limits in the context of a practical example. Answer B incorrectly claims that the information is unavailable."
+        },
+        {
+            "id": "Q192",
+            "category": "Reasoning_Across_Facts",
+            "question": "A research team is testing two chat models using many questions. They want to compare token use and avoid sending too many requests at once. Explain how token usage information helps the team understand model use, how rate limiting affects the testing process, and why both matter when trying to make a fair and reliable comparison. Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.062,
+            "rag_sem_sim": 0.143,
+            "min_retrieval_distance": 1.01,
+            "sources": [
+                "messages.mdx",
+                "models.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and highly relevant explanation that expands on the ground truth to fully address the user's prompt. Answer B incorrectly claims that there is insufficient information to answer the question, despite the ground truth providing the necessary foundation and the question being answerable through general knowledge of the domain."
+        },
+        {
+            "id": "Q193",
+            "category": "Multi_Step",
+            "question": "A chatbot needs to call an outside tool to get information that is not already in the conversation. Explain the steps for making the tool available to the model, sending the user's request, checking whether the model asked to use the tool, running the requested operation, and giving the result back so the chatbot can finish its answer. Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.098,
+            "rag_sem_sim": 0.067,
+            "min_retrieval_distance": 0.9392,
+            "sources": [
+                "models.mdx",
+                "messages.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A accurately and thoroughly explains the process of integrating tools with a language model, following all instructions and aligning perfectly with the ground truth. Answer B incorrectly claims that there is insufficient information to answer the question."
+        },
+        {
+            "id": "Q194",
+            "category": "Multi_Step",
+            "question": "A program asks a chatbot to pull specific pieces of information from a paragraph, and the program needs the answer in a predictable structure rather than normal sentences. Explain the steps for deciding what fields the answer should contain, setting up structured output, calling the model, and using the returned data. Why does the expected structure matter? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.061,
+            "rag_sem_sim": 0.034,
+            "min_retrieval_distance": 0.9841,
+            "sources": [
+                "context-engineering.mdx",
+                "context-engineering.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and easy-to-follow guide that perfectly aligns with the requirements of the prompt and the ground truth. Answer B incorrectly claims that the information cannot be provided, failing completely."
+        },
+        {
+            "id": "Q195",
+            "category": "Multi_Step",
+            "question": "A chatbot sometimes gets connection errors, timeouts, or a message saying the request is too large. Explain step by step how the application should identify the kind of problem, decide whether trying again makes sense, use retry settings for temporary failures, and control how quickly it sends requests. Why should every kind of failure not be treated the same way? Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.114,
+            "rag_sem_sim": 0.195,
+            "min_retrieval_distance": 0.9114,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a comprehensive, accurate, and easy-to-follow guide that covers all requirements of the prompt, including the distinction between failure types and the logic behind retry/rate-limiting strategies. Answer B incorrectly claims that the information is not available."
+        },
+        {
+            "id": "Q196",
+            "category": "Multi_Step",
+            "question": "A chatbot can use a smaller model for easy conversations and a stronger model for harder ones. Explain the steps for preparing the available models, deciding what information will be used to choose between them, selecting a model while the application is running, and sending the request to that model. Give an example of a simple signal the application could use. Explain it in the order someone would actually do it, starting with the first action and ending with the final result. For every important step, say what is done and why that step is needed before moving to the next one. Use plain language, and make the answer easy for someone who is learning to follow. Do not skip the key steps or add unrelated tasks.",
+            "base_factual": 5,
+            "rag_factual": 1,
+            "diff_factual": -4,
+            "rag_f1": 0.108,
+            "rag_sem_sim": 0.039,
+            "min_retrieval_distance": 0.8423,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A followed all instructions perfectly, providing a clear, step-by-step technical explanation that aligns with the ground truth while adding helpful context as requested. Answer B incorrectly claimed that there was insufficient information to answer the prompt."
+        },
+        {
+            "id": "Q081",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer notices that the chunks from MarkdownHeaderTextSplitter can be very large, and wants to limit the chunk size while still keeping the header metadata. Using the documentation, explain how the developer could combine the header splitter with another splitter, and say which splitter the documentation uses for that purpose.",
+            "base_factual": 5,
+            "rag_factual": 2,
+            "diff_factual": -3,
+            "rag_f1": 0.235,
+            "rag_sem_sim": 0.828,
+            "min_retrieval_distance": 0.6689,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A incorrectly claims the documentation does not name a specific splitter, whereas the documentation specifically recommends RecursiveCharacterTextSplitter. Answer B correctly identifies the splitter, explains the process, and provides a clear example following the documentation's guidelines."
+        },
+        {
+            "id": "Q156",
+            "category": "Direct_Factual",
+            "question": "A program needs a model to return information in a fixed, predictable format so another part of the program can read the result. What is the name of the model capability used to make the output follow a defined format? Give the capability name. Think about the situation described and find the one exact term or fact that answers it. You do not need to list other features, explain a full process, or add extra examples. Please give one clear answer so it is easy to check whether both chatbots answered correctly.",
+            "base_factual": 5,
+            "rag_factual": 2,
+            "diff_factual": -3,
+            "rag_f1": 0.0,
+            "rag_sem_sim": 0.084,
+            "min_retrieval_distance": 1.0665,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "context-engineering.mdx"
+            ],
+            "judge_reasoning": "Answer A provides 'tool_calling', which is a related feature but not the specific term for forcing output format. Answer B correctly identifies 'Structured Outputs', which is the precise term provided in the ground truth, although it includes an unnecessary parenthetical."
+        },
+        {
+            "id": "Q023",
+            "category": "Multi_Step",
+            "question": "According to the conceptual overview and Pinecone notes in the documentation, what is the end-to-end rationale for using MarkdownHeaderTextSplitter prior to embedding and vector storage in a chat or Q&A application?",
+            "base_factual": 3,
+            "rag_factual": 1,
+            "diff_factual": -2,
+            "rag_f1": 0.08,
+            "rag_sem_sim": 0.109,
+            "min_retrieval_distance": 0.9726,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx"
+            ],
+            "judge_reasoning": "The provided ground truth specifically emphasizes that splitting by header honors document structure to group content with common context, which improves the vector representation. Answer A fails to answer. Answer B provides a detailed, high-quality technical explanation, but it includes significant information beyond the provided ground truth (such as metadata filtering and token efficiency), which violates the instruction to not reward unsupported information. However, it is much more useful than Answer A."
+        },
+        {
+            "id": "Q053",
+            "category": "Direct_Factual",
+            "question": "The LangChain models documentation explains that models can be used in more than one way, and that the same model interface works in both contexts so developers can start simple and scale up later. What are the two ways in which models can be utilized in LangChain, and how does each of those two usage patterns differ from the other?",
+            "base_factual": 3,
+            "rag_factual": 1,
+            "diff_factual": -2,
+            "rag_f1": 0.041,
+            "rag_sem_sim": 0.038,
+            "min_retrieval_distance": 0.8191,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "The ground truth identifies the two ways as 'standalone' and 'agents'. Answer A identifies 'standalone' correctly but pivots to 'chains/LCEL' for the second usage pattern. While chains are a major part of LangChain, they were not the specific second category identified in the ground truth for this question. However, Answer A provides a helpful, high-quality technical explanation that covers the core philosophy of LangChain's model abstraction. Answer B incorrectly claims the information is missing when it is common knowledge in LangChain documentation."
+        },
+        {
+            "id": "Q082",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer wants to build a simple agentic RAG assistant in LangChain that can read web pages, but is worried about the agent fetching arbitrary and unsafe URLs. Using the retrieval page's examples, explain what the agent needs in order to perform retrieval and how the example restricts which URLs it may fetch.",
+            "base_factual": 3,
+            "rag_factual": 1,
+            "diff_factual": -2,
+            "rag_f1": 0.14,
+            "rag_sem_sim": 0.103,
+            "min_retrieval_distance": 0.7334,
+            "sources": [
+                "retrieval.mdx",
+                "retrieval.mdx",
+                "knowledge-base.mdx"
+            ],
+            "judge_reasoning": "The prompt refers to a specific 'retrieval page's examples' within LangChain documentation. Neither answer references the specific example code required by the prompt (which uses an ALLOWED_DOMAINS list check). Answer A incorrectly claims the information is missing. Answer B provides a generic, high-quality technical explanation of how to secure a RAG agent, but it fails to address the specific implementation mentioned in the ground truth, opting instead for a broad discussion of security best practices."
+        },
+        {
+            "id": "Q085",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer is working through the semantic search tutorial and has a PDF loaded as a list of Document objects, one per page. Describe in order the steps the tutorial takes to turn those pages into something searchable, including splitting, indexing and finally wrapping the store so it can be plugged into a RAG workflow.",
+            "base_factual": 4,
+            "rag_factual": 2,
+            "diff_factual": -2,
+            "rag_f1": 0.486,
+            "rag_sem_sim": 0.745,
+            "min_retrieval_distance": 0.6213,
+            "sources": [
+                "knowledge-base.mdx",
+                "knowledge-base.mdx",
+                "knowledge-base.mdx"
+            ],
+            "judge_reasoning": "Answer A provides a much more detailed and accurate description of the workflow. While it omits the specific parameter details mentioned in the ground truth (e.g., 1000/200/add_start_index), it describes the actual process correctly. Answer B gets the order wrong by placing embedding generation before splitting, which is technically incorrect as you must split the text into chunks before embedding them."
+        },
+        {
+            "id": "Q052",
+            "category": "Direct_Factual",
+            "question": "When my application calls a chat model through LangChain and the provider returns an error, the library decides automatically whether the request should be sent again. Which categories of failures does the max_retries setting retry automatically, and which kinds of client errors, such as an unauthorized or not found response, are deliberately not retried by the system?",
+            "base_factual": 5,
+            "rag_factual": 3,
+            "diff_factual": -2,
+            "rag_f1": 0.158,
+            "rag_sem_sim": 0.608,
+            "min_retrieval_distance": 0.632,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer B accurately maps the behavior to standard HTTP status codes, which aligns perfectly with how LangChain's underlying integrations handle retries. It covers the ground truth completely and provides necessary context. Answer A uses proprietary exception classes that are not representative of how the core library handles retries generally, and it misses the explicit mention of status codes requested in the prompt."
+        },
+        {
+            "id": "Q088",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer wants a coding agent to automatically learn about a repository's architecture instead of rediscovering it every time. Using the OpenWiki quickstart, explain which command generates the repository wiki, which file is created at the repository root to instruct agents to use the wiki, and how documentation is refreshed after code changes.",
+            "base_factual": 5,
+            "rag_factual": 3,
+            "diff_factual": -2,
+            "rag_f1": 0.44,
+            "rag_sem_sim": 0.748,
+            "min_retrieval_distance": 0.4907,
+            "sources": [
+                "quickstart.mdx",
+                "quickstart.mdx",
+                "quickstart.mdx"
+            ],
+            "judge_reasoning": "Answer B correctly identifies the commands as openwiki init and openwiki update, as well as identifying AGENTS.md, which aligns perfectly with the ground truth. Answer A provides incorrect command information regarding how to refresh documentation (suggesting running init again instead of the update command)."
+        },
+        {
+            "id": "Q157",
+            "category": "Reasoning_Across_Facts",
+            "question": "Imagine one application that uses a chat model directly to summarize text and another application where an agent decides whether to call tools before answering. Explain how using a model by itself differs from using a model inside an agent. What does the model do in each case, and how does a shared interface help developers build both kinds of applications? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 3,
+            "diff_factual": -2,
+            "rag_f1": 0.239,
+            "rag_sem_sim": 0.79,
+            "min_retrieval_distance": 0.9165,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer B provides a comprehensive, clear, and accurate explanation of the difference between direct model use and agent-based use, including the role of the model in both and the benefits of a shared interface. Answer A is incomplete, overly reliant on a placeholder reference, and fails to actually answer the question."
+        },
+        {
+            "id": "Q178",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer already has an application that reads the content field of messages. Later, they want to use standard content blocks to make messages easier to work with across different model providers. Explain how the newer content blocks relate to the older content field. Why is it useful that the older way of reading message content still works? Think about how the different ideas fit together in a real chatbot, not just what each word means by itself. Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 5,
+            "rag_factual": 3,
+            "diff_factual": -2,
+            "rag_f1": 0.203,
+            "rag_sem_sim": 0.699,
+            "min_retrieval_distance": 0.9196,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer A incorrectly claims there is insufficient information to answer the question, despite providing a good summary in the first paragraph. It is also self-contradictory. Answer B provides a complete, accurate, and highly relevant explanation that addresses all parts of the prompt, including the importance of backward compatibility and practical examples."
+        },
+        {
+            "id": "Q015",
+            "category": "Reasoning_Across_Facts",
+            "question": "An engineer is comparing three configurations of MarkdownHeaderTextSplitter on the document '# Foo\\n\\n    ## Bar\\n\\nHi this is Jim\\n\\nHi this is Joe\\n\\n ### Boo \\n\\n Hi this is Lance \\n\\n ## Baz\\n\\n Hi this is Molly': (1) default settings, (2) strip_headers=False, and (3) return_each_line=True. How does the number of resulting Document objects and the content of the chunks under '## Bar' (before '### Boo') differ across these three configurations?",
+            "base_factual": 2,
+            "rag_factual": 1,
+            "diff_factual": -1,
+            "rag_f1": 0.069,
+            "rag_sem_sim": 0.083,
+            "min_retrieval_distance": 0.6846,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A attempts to answer the question but contradicts the ground truth regarding the number of document objects. The ground truth states that default settings and strip_headers=False result in 3 documents, while return_each_line=True results in 4. Answer A claims 4 documents for the first two and 5+ for the last, which is factually incorrect based on the provided ground truth. Answer B incorrectly states that the information is not available."
+        },
+        {
+            "id": "Q017",
+            "category": "Reasoning_Across_Facts",
+            "question": "In the example that combines MarkdownHeaderTextSplitter(headers_to_split_on=headers_to_split_on, strip_headers=False) with RecursiveCharacterTextSplitter(chunk_size=250, chunk_overlap=30) on the Markdown history document, the '## History' section is split into two separate Document objects. How do the metadata and the inclusion of the '# Intro  \\n## History' header lines differ between the first and second Document chunks generated for that section?",
+            "base_factual": 2,
+            "rag_factual": 1,
+            "diff_factual": -1,
+            "rag_f1": 0.034,
+            "rag_sem_sim": 0.155,
+            "min_retrieval_distance": 0.6773,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx",
+                "markdown_header_metadata_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A is partially correct regarding the metadata but makes a major factual error regarding the page_content of the second chunk. It incorrectly claims that the recursive splitter repeats the headers in the second chunk when strip_headers=False, whereas the ground truth states only the first chunk includes them. Answer B incorrectly states the information is unavailable."
+        },
+        {
+            "id": "Q067",
+            "category": "Reasoning_Across_Facts",
+            "question": "In LangChain's agent context engineering guide, context is divided into three types, each describing what a developer controls and whether the context is transient or persistent. List the three context types, say what each one controls, and state which of them are transient and which are persistent according to the table in the guide.",
+            "base_factual": 2,
+            "rag_factual": 1,
+            "diff_factual": -1,
+            "rag_f1": 0.035,
+            "rag_sem_sim": 0.205,
+            "min_retrieval_distance": 0.6314,
+            "sources": [
+                "context-engineering.mdx",
+                "context-engineering.mdx",
+                "context-engineering.mdx"
+            ],
+            "judge_reasoning": "The ground truth identifies three specific types of context in the LangChain agent context engineering guide: Model Context, Tool Context, and Life-cycle Context. Answer A claims there is insufficient information. Answer B attempts to answer but uses incorrect terminology and definitions (Application State and Environment State) instead of the ones specified in the ground truth, thus failing to accurately reflect the source material."
+        },
+        {
+            "id": "Q070",
+            "category": "Reasoning_Across_Facts",
+            "question": "The LangChain models documentation says that prompt caching can be engaged at three different levels to reduce latency and cost when the same tokens are processed repeatedly. Describe each of those three levels, and give the example providers that the documentation names for the implicit provider caching level in particular.",
+            "base_factual": 2,
+            "rag_factual": 1,
+            "diff_factual": -1,
+            "rag_f1": 0.041,
+            "rag_sem_sim": 0.122,
+            "min_retrieval_distance": 0.7888,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Answer A attempts to answer the question but hallucinates the specific levels described in the LangChain documentation. It lists categories that do not match the ground truth provided (Implicit provider, explicit controls, and middleware). Answer B simply claims the information is not available, which is incorrect as the information exists in the documentation context requested."
+        },
+        {
+            "id": "Q084",
+            "category": "Reasoning_Across_Facts",
+            "question": "A developer wants an agent to switch between a cheap model for simple questions and an expensive model for harder ones at runtime, and also wants structured output from whichever model gets chosen. Using the models documentation, explain how to implement dynamic model selection and what restriction exists regarding pre-bound models.",
+            "base_factual": 2,
+            "rag_factual": 1,
+            "diff_factual": -1,
+            "rag_f1": 0.145,
+            "rag_sem_sim": 0.114,
+            "min_retrieval_distance": 0.9085,
+            "sources": [
+                "context-engineering.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "Both models failed to utilize the specific technical instructions provided in the ground truth (e.g., the @wrap_model_call decorator and the specific restriction regarding bind_tools). Answer A is useless as it claims insufficient information. Answer B provides a functional way to route models, but it ignores the specific implementation details requested (middleware/decorator) and provides an explanation of pre-binding that contradicts the specific technical constraint mentioned in the ground truth regarding bind_tools and structured output."
+        },
+        {
+            "id": "Q118",
+            "category": "Multi_Step",
+            "question": "A developer needs to configure a minimal end-to-end Python script that loads an external file, segments it into small chunks using character length, and prints the first two segmented Document objects. Tracing the standard workflow demonstrated in the guide, what are the sequential code steps required, including the specific imports, the four parameters configured in the constructor, and the method used to generate the output texts?",
+            "base_factual": 2,
+            "rag_factual": 1,
+            "diff_factual": -1,
+            "rag_f1": 0.087,
+            "rag_sem_sim": 0.045,
+            "min_retrieval_distance": 0.9624,
+            "sources": [
+                "markdown_header_metadata_splitter.mdx",
+                "character_text_splitter.mdx",
+                "recursive_text_splitter.mdx"
+            ],
+            "judge_reasoning": "Answer A fails to follow the specific instructions of the ground truth. It uses the wrong class (CharacterTextSplitter instead of RecursiveCharacterTextSplitter), the wrong file reading method (TextLoader instead of open()), and incorrect parameters (separator instead of is_separator_regex). Answer B is a refusal to answer despite the question being answerable using the provided ground truth."
+        },
+        {
+            "id": "Q165",
+            "category": "Reasoning_Across_Facts",
+            "question": "A user sends a chatbot a question together with a picture, and another user sends a question together with an audio file. Explain how LangChain message content can hold both normal text and other kinds of information. What forms can the content field take, and how do content blocks help organize the different kinds of data? Explain the link between them in simple language, and give a short practical example if it helps. Make it clear why each part matters and what could be different if the chatbot used another approach. Keep the explanation focused on the situation in the question.",
+            "base_factual": 4,
+            "rag_factual": 3,
+            "diff_factual": -1,
+            "rag_f1": 0.141,
+            "rag_sem_sim": 0.708,
+            "min_retrieval_distance": 0.6276,
+            "sources": [
+                "messages.mdx",
+                "messages.mdx",
+                "messages.mdx"
+            ],
+            "judge_reasoning": "Answer B provides a comprehensive, clear, and practical explanation that directly addresses all parts of the prompt, including the practical examples and the rationale behind the design. Answer A is incomplete, claiming it lacks information when it actually could have answered the prompt, and it is less user-friendly."
+        },
+        {
+            "id": "Q051",
+            "category": "Direct_Factual",
+            "question": "I am configuring a standalone chat model with LangChain's init_chat_model function and I want to make my application resilient to temporary failures such as network timeouts or rate limits. According to the documentation, what is the default value of the max_retries parameter, and what kind of waiting strategy is used between the retry attempts that the system makes?",
+            "base_factual": 1,
+            "rag_factual": 1,
+            "diff_factual": 0,
+            "rag_f1": 0.077,
+            "rag_sem_sim": 0.106,
+            "min_retrieval_distance": 0.7448,
+            "sources": [
+                "models.mdx",
+                "models.mdx",
+                "models.mdx"
+            ],
+            "judge_reasoning": "The ground truth explicitly states that the default value for max_retries is 6 and that the strategy includes jitter. Answer A incorrectly identifies the default as 2 and fails to mention jitter. Answer B incorrectly claims the information is not available, despite the prompt implying the information is obtainable from the documentation."
+        }
+    ]
+}

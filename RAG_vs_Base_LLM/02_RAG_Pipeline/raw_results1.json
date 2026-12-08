@@ -1,0 +1,842 @@
+[
+  {
+    "id": "Q001",
+    "category": "Direct_Factual",
+    "question": "You are deploying a semantic search service for an engineering knowledge base and decide to evaluate the TimeWeightedVectorStoreRetriever in LangChain. Your lead engineer wants to disable the temporal decay effect completely during an A/B test without swapping out the retriever class itself. According to the integration documentation, what specific values can this.decayRate be set to in order to render hoursPassed irrelevant and reduce retrieval to a standard vector lookup?",
+    "ground_truth": "Setting a decay rate of exactly 0 or 1 makes hoursPassed irrelevant and makes this retriever equivalent to a standard vector lookup.",
+    "base": {
+      "answer": "According to the LangChain documentation and implementation for the `TimeWeightedVectorStoreRetriever`, the temporal decay effect is calculated using the formula:\n\n$$\\text{score} = \\text{similarity} + \\text{decayRate}^{\\text{hoursPassed}}$$\n\nTo disable the temporal decay effect completely and reduce the retriever to a standard vector lookup (where the decay factor becomes a constant regardless of `hoursPassed`), `decayRate` can be set to either of the following values:\n\n1. **`0`** (Zero): Setting `decayRate = 0` results in $0^{\\text{hoursPassed}}$, which effectively zeros out the recency score component immediately for any document older than 0 hours, meaning retrieval relies entirely on the underlying vector similarity score (though note that strictly mathematically, $0^0$ is undefined, but in standard LangChain/Python implementations, raising 0 to a positive number of hours yields 0). *Correction/Refinement:* To maintain a purely neutral mathematical baseline where time does not penalize or boost scores via exponentiation, the standard configuration for \"no decay\" is usually handled differently, but mathematically for the formula $d^h$ to become irrelevant or neutral:\n2. **`1.0`** (One): Setting `decayRate = 1.0` means that $1.0^{\\text{hoursPassed}}$ will **always evaluate to `1.0`** regardless of how many `hoursPassed` have elapsed. \n\nTherefore, setting **`decayRate = 1.0`** is the correct configuration to render `hoursPassed` mathematically irrelevant, ensuring the recency score bonus remains a constant addition and leaves the vector similarity as the dominant differentiating factor.",
+      "latency_sec": 2.183,
+      "prompt_tokens": 97,
+      "completion_tokens": 354
+    },
+    "rag": {
+      "answer": "According to the documentation, `this.decayRate` can be set to exactly 0 or 1 in order to render `hoursPassed` irrelevant and make the retriever equivalent to a standard vector lookup.",
+      "retrieval_sec": 0.895,
+      "generation_sec": 1.782,
+      "total_latency_sec": 2.677,
+      "prompt_tokens": 710,
+      "completion_tokens": 41,
+      "sources": [
+        "time-weighted-retriever.mdx",
+        "time-weighted-retriever.mdx",
+        "time-weighted-retriever.mdx"
+      ],
+      "retrieved_chunks": [
+        "A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote that setting a decay rate of exactly 0 or 1 makes `hoursPassed` irrelevant and makes this retriever equivalent to a standard vector lookup.\n\n## Usage\n\nThis example shows how to initialize a `TimeWeightedVectorStoreRetriever` with a vector store.\nIt is important to note that due to required metadata, all documents must be added to the backing vector store using the `addDocuments` method on the **retriever**, not the vector store itself.\n\n```typescript\nimport { TimeWeightedVectorStoreRetriever } from \"@langchain/classic/retrievers/time_weighted\";\nimport { MemoryVectorStore } from \"@langchain/classic/vectorstores/memory\";\nimport { OpenAIEmbeddings",
+        "---\ntitle: Time-weighted integration\ndescription: Integrate with the Time-weighted retriever using LangChain JavaScript.\nintegration:\n  name: Time-weighted\n---\n\n\n\nA Time-Weighted Retriever is a retriever that takes into account recency in addition to similarity. The scoring algorithm is:\n\n```typescript\nlet score = (1.0 - this.decayRate) ** hoursPassed + vectorRelevance;\n```\n\nNotably, `hoursPassed` above refers to the time since the object in the retriever was last accessed, not since it was created. This means that frequently accessed objects remain \"fresh\" and score higher.\n\n`this.decayRate` is a configurable decimal number between 0 and 1. A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote th",
+        "m \"@langchain/classic/retrievers/time_weighted\";\nimport { MemoryVectorStore } from \"@langchain/classic/vectorstores/memory\";\nimport { OpenAIEmbeddings } from \"@langchain/openai\";\n\nconst vectorStore = new MemoryVectorStore(new OpenAIEmbeddings());\n\nconst retriever = new TimeWeightedVectorStoreRetriever({\n  vectorStore,\n  memoryStream: [],\n  searchKwargs: 2,\n});\n\nconst documents = [\n  \"My name is John.\",\n  \"My name is Bob.\",\n  \"My favourite food is pizza.\",\n  \"My favourite food is pasta.\",\n  \"My favourite food is sushi.\",\n].map((pageContent) => ({ pageContent, metadata: {} }));\n\n// All documents must be added using this method on the retriever (not the vector store!)\n// so that the correct access history metadata is populated\nawait retriever.addDocuments(documents);\n\nconst results1 = await r"
+      ],
+      "distances": [
+        0.7560611367225647,
+        0.7700374722480774,
+        1.2634978294372559
+      ]
+    }
+  },
+  {
+    "id": "Q002",
+    "category": "Reasoning_Across_Facts",
+    "question": "An engineer on your team is building an interactive customer support assistant using a TimeWeightedVectorStoreRetriever. They notice that onboarding guides published six months ago are consistently scoring higher and outranking troubleshooting articles created yesterday with identical semantic similarity. How does the retriever calculate recency through the hoursPassed variable, and why would an older document remain \"fresh\" in this ranking system?",
+    "ground_truth": "In the TimeWeightedVectorStoreRetriever, hoursPassed measures the elapsed time since an object was last accessed, rather than when it was originally created. Because frequently accessed objects reset or minimize this duration, older documents that are retrieved often remain \"fresh\" and score higher than newly created documents that have not been accessed.",
+    "base": {
+      "answer": "To understand why an onboarding guide from six months ago is beating a troubleshooting article from yesterday, we need to examine how the `TimeWeightedVectorStoreRetriever` (commonly found in frameworks like LangChain) calculates its scoring mechanism, and how the mathematical interplay between semantic similarity and time decay creates this \"staleness trap.\"\n\n---\n\n### 1. How the Retriever Calculates Recency (`hoursPassed`)\n\nThe `TimeWeightedVectorStoreRetriever` does not rely solely on semantic vector distance. Instead, it combines the vector store's similarity score with a time-decay factor to calculate a final score for each document:\n\n$$\\text{Final Score} = (\\text{Semantic Similarity Score}) + (\\text{decay\\_rate}^{\\text{hoursPassed}})$$\n\n*(Note: Depending on the specific implementation, the formula might use an exponential decay function like $e^{-\\text{decay\\_rate} \\times \\text{hoursPassed}}$, but the underlying principle remains the same: time acts as a penalty applied to the age of the document).*\n\n* **`hoursPassed`**: This is calculated dynamically at query time by finding the difference between the current timestamp and the document's designated timestamp (often based on when it was added to the retriever or a specific metadata field like `last_accessed_at` or `created_at`):\n  $$\\text{hoursPassed} = \\frac{\\text{Current Time} - \\text{Document Timestamp}}{\\text{1 hour in milliseconds/seconds}}$$\n\nAs time marches on, `hoursPassed` increases. Because it is used as an exponent against a fractional decay rate (or multiplied by a negative coefficient), **the recency score component shrinks over time.**\n\n---\n\n### 2. Why an Older Document Remains \"Fresh\"\n\nIf an onboarding guide from six months ago (~4,380 hours old) is outranking a troubleshooting article created yesterday (~24 hours old) despite both having identical semantic similarity, it typically comes down to three factors within the retriever's configuration and usage:\n\n#### A. The `decay_rate` is Set Too Low (or to Zero)\nThe `decay_rate` parameter controls how aggressively documents lose their recency boost. \n* If the `decay_rate` is configured too close to `1.0` (e.g., `0.999`), the mathematical penalty applied over time is negligible. \n* Even over thousands of hours, $0.999^{4380}$ might still yield a high enough value that it doesn't sufficiently penalize the older document, rendering the time-decay mechanism virtually useless.\n\n#### B. The \"Last Accessed\" Trap (Self-Reinforcing Popularity)\nMany implementations of time-weighted retrievers update a document's timestamp *every time it is retrieved and presented to a user* (often to implement a Least Recently Used/MRU cache or to keep frequently accessed docs \"fresh\"). \n* If the onboarding guide is popular and frequently triggered by users, its timestamp was likely reset recently. \n* Consequently, its `hoursPassed` value is near zero, making it mathematically indistinguishable from a document created yesterday, despite being published six months ago.\n\n#### C. Semantic Similarity Dominance\nThe retriever's scoring formula balances semantic similarity against the time decay. If the base similarity score is on a scale that dwarfs the recency score (e.g., similarity ranges from 0 to 1, but decay values are poorly scaled), a tiny edge in semantic phrasing or keyword overlap in the vector space can completely override a massive difference in `hoursPassed`.\n\n---\n\n### How the Engineer Can Fix It\n\nTo ensure troubleshooting articles (which require high temporal relevance) outrank older onboarding guides, the engineer should:\n1. **Increase the decay rate:** Make the decay penalty steeper so older documents lose their recency score much faster.\n2. **Disable access-time updates:** Ensure the timestamp being used is strictly the `created_at` or `published_at` date, rather than a `last_accessed` timestamp that resets upon retrieval.\n3. **Normalize scoring weights:** Ensure the time-decay factor has enough weight in the final scoring function to properly penalize outdated content when recency matters.",
+      "latency_sec": 14.792,
+      "prompt_tokens": 86,
+      "completion_tokens": 884
+    },
+    "rag": {
+      "answer": "Based on the provided documentation, `hoursPassed` refers to the time since the object in the retriever was last accessed, not since it was created. An older document can remain \"fresh\" in this ranking system because frequently accessed objects have a smaller `hoursPassed` value, which keeps them fresh and allows them to score higher.",
+      "retrieval_sec": 0.677,
+      "generation_sec": 2.741,
+      "total_latency_sec": 3.418,
+      "prompt_tokens": 711,
+      "completion_tokens": 66,
+      "sources": [
+        "time-weighted-retriever.mdx",
+        "time-weighted-retriever.mdx",
+        "knowledge-base.mdx"
+      ],
+      "retrieved_chunks": [
+        "---\ntitle: Time-weighted integration\ndescription: Integrate with the Time-weighted retriever using LangChain JavaScript.\nintegration:\n  name: Time-weighted\n---\n\n\n\nA Time-Weighted Retriever is a retriever that takes into account recency in addition to similarity. The scoring algorithm is:\n\n```typescript\nlet score = (1.0 - this.decayRate) ** hoursPassed + vectorRelevance;\n```\n\nNotably, `hoursPassed` above refers to the time since the object in the retriever was last accessed, not since it was created. This means that frequently accessed objects remain \"fresh\" and score higher.\n\n`this.decayRate` is a configurable decimal number between 0 and 1. A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote th",
+        "A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote that setting a decay rate of exactly 0 or 1 makes `hoursPassed` irrelevant and makes this retriever equivalent to a standard vector lookup.\n\n## Usage\n\nThis example shows how to initialize a `TimeWeightedVectorStoreRetriever` with a vector store.\nIt is important to note that due to required metadata, all documents must be added to the backing vector store using the `addDocuments` method on the **retriever**, not the vector store itself.\n\n```typescript\nimport { TimeWeightedVectorStoreRetriever } from \"@langchain/classic/retrievers/time_weighted\";\nimport { MemoryVectorStore } from \"@langchain/classic/vectorstores/memory\";\nimport { OpenAIEmbeddings",
+        "_index': 0}\n```\n:::\n\n### Return scores\n\nYou can return similarity scores with the documents. Score meaning varies by provider. In this case, the score is a distance metric that varies inversely with similarity:\n\n:::python\n```python\n# Note that providers implement different scores; the score here\n# is a distance metric that varies inversely with similarity.\n\nresults = vector_store.similarity_search_with_score(\"What was Nike's revenue in 2023?\")\ndoc, score = results[0]\nprint(f\"Score: {score}\\n\")\nprint(doc)\n```\n```python wrap\nScore: 0.23699893057346344\n\npage_content='Table of Contents\nFISCAL 2023 NIKE BRAND REVENUE HIGHLIGHTS\nThe following tables present NIKE Brand revenues disaggregated by reportable operating segment, distribution channel and major product line:\nFISCAL 2023 COMPARED TO FISC"
+      ],
+      "distances": [
+        0.9042734503746033,
+        0.9204244613647461,
+        1.2593085765838623
+      ]
+    }
+  },
+  {
+    "id": "Q003",
+    "category": "Multi_Step",
+    "question": "A developer is integrating TimeWeightedVectorStoreRetriever into an existing LangChain pipeline. They first instantiate the backing vector store with embedding functions, configure the retriever instance with a custom decay rate, and then attempt to call vectorStore.addDocuments(...) directly with their document batch. Why will this ingestion procedure fail to populate temporal metadata correctly, and what exact step must be changed in the ingestion flow to ensure the time-weighting mechanism functions properly?",
+    "ground_truth": "Documents must not be ingested through the vector store directly because the retriever requires specific metadata to track access history. To ensure proper tracking, the developer must call addDocuments on the TimeWeightedVectorStoreRetriever instance itself rather than on the underlying vector store.",
+    "base": {
+      "answer": "### Why the Ingestion Procedure Fails\n\nThe ingestion procedure fails to populate temporal metadata correctly because calling `vectorStore.addDocuments(...)` directly bypasses the `TimeWeightedVectorStoreRetriever`. \n\nLangChain's `TimeWeightedVectorStoreRetriever` relies on specific metadata—namely a **timestamp** (usually stored as `created_at` or a similar key depending on the implementation) and a **salience score**—to calculate the combined score of semantic similarity and recency. \n\nWhen you call `vectorStore.addDocuments(...)` directly on the underlying backing vector store, you are interacting with standard vector storage. The backing store has no awareness of the retriever's time-weighting logic, decay rate, or automated timestamp generation. As a result, the raw documents are inserted without the necessary temporal metadata, causing the retriever to fail when it attempts to compute time-weighted scores during retrieval queries.\n\n---\n\n### The Required Fix\n\nTo ensure the time-weighting mechanism functions properly, you must change the ingestion flow by calling **`retriever.add_documents(...)`** instead of invoking `vectorStore.addDocuments(...)` directly. \n\nThe `TimeWeightedVectorStoreRetriever` intercepts the document addition process, automatically appends the current timestamp (or a specified default) and initial salience metadata to each document, and then forwards them to the underlying vector store.\n\n#### Corrected Code Pattern:\n\n```python\nfrom langchain_core.documents import Document\n\n# 1. Instantiate your backing vector store with embedding functions\n# vector_store = ...\n\n# 2. Configure the retriever instance with a custom decay rate\nretriever = TimeWeightedVectorStoreRetriever(\n    vectorstore=vector_store,\n    decay_rate=0.01,  # Example decay rate\n    k=4,\n)\n\ndocuments = [\n    Document(page_content=\"Important project update...\", metadata={\"source\": \"slack\"})\n]\n\n# 3. CORRECT INGESTION: Use the retriever to add documents, NOT the vector store directly\nretriever.add_documents(documents)\n```",
+      "latency_sec": 1.888,
+      "prompt_tokens": 101,
+      "completion_tokens": 444
+    },
+    "rag": {
+      "answer": "Based on the provided documentation, this ingestion procedure will fail because all documents must be added to the backing vector store using the `addDocuments` method on the **retriever**, not the vector store itself. \n\nTo ensure the time-weighting mechanism functions properly, you must change the ingestion flow so that documents are added using `retriever.addDocuments(documents)` instead of calling it directly on the vector store. This ensures that the correct access history metadata is populated.",
+      "retrieval_sec": 0.556,
+      "generation_sec": 13.205,
+      "total_latency_sec": 13.761,
+      "prompt_tokens": 714,
+      "completion_tokens": 96,
+      "sources": [
+        "time-weighted-retriever.mdx",
+        "time-weighted-retriever.mdx",
+        "time-weighted-retriever.mdx"
+      ],
+      "retrieved_chunks": [
+        "A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote that setting a decay rate of exactly 0 or 1 makes `hoursPassed` irrelevant and makes this retriever equivalent to a standard vector lookup.\n\n## Usage\n\nThis example shows how to initialize a `TimeWeightedVectorStoreRetriever` with a vector store.\nIt is important to note that due to required metadata, all documents must be added to the backing vector store using the `addDocuments` method on the **retriever**, not the vector store itself.\n\n```typescript\nimport { TimeWeightedVectorStoreRetriever } from \"@langchain/classic/retrievers/time_weighted\";\nimport { MemoryVectorStore } from \"@langchain/classic/vectorstores/memory\";\nimport { OpenAIEmbeddings",
+        "m \"@langchain/classic/retrievers/time_weighted\";\nimport { MemoryVectorStore } from \"@langchain/classic/vectorstores/memory\";\nimport { OpenAIEmbeddings } from \"@langchain/openai\";\n\nconst vectorStore = new MemoryVectorStore(new OpenAIEmbeddings());\n\nconst retriever = new TimeWeightedVectorStoreRetriever({\n  vectorStore,\n  memoryStream: [],\n  searchKwargs: 2,\n});\n\nconst documents = [\n  \"My name is John.\",\n  \"My name is Bob.\",\n  \"My favourite food is pizza.\",\n  \"My favourite food is pasta.\",\n  \"My favourite food is sushi.\",\n].map((pageContent) => ({ pageContent, metadata: {} }));\n\n// All documents must be added using this method on the retriever (not the vector store!)\n// so that the correct access history metadata is populated\nawait retriever.addDocuments(documents);\n\nconst results1 = await r",
+        "---\ntitle: Time-weighted integration\ndescription: Integrate with the Time-weighted retriever using LangChain JavaScript.\nintegration:\n  name: Time-weighted\n---\n\n\n\nA Time-Weighted Retriever is a retriever that takes into account recency in addition to similarity. The scoring algorithm is:\n\n```typescript\nlet score = (1.0 - this.decayRate) ** hoursPassed + vectorRelevance;\n```\n\nNotably, `hoursPassed` above refers to the time since the object in the retriever was last accessed, not since it was created. This means that frequently accessed objects remain \"fresh\" and score higher.\n\n`this.decayRate` is a configurable decimal number between 0 and 1. A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote th"
+      ],
+      "distances": [
+        0.7255667448043823,
+        1.0009831190109253,
+        1.134721279144287
+      ]
+    }
+  },
+  {
+    "id": "Q004",
+    "category": "Unanswerable",
+    "question": "You are configuring a TimeWeightedVectorStoreRetriever in production and need to set its decay rate explicitly. The documentation states that this.decayRate is a configurable decimal between 0 and 1, but your configuration manager requires an explicit fallback. What is the default numeric value assigned to decayRate if none is supplied during initialization?",
+    "ground_truth": "The provided context does not contain sufficient information to answer this question.",
+    "base": {
+      "answer": "The default numeric value assigned to `decayRate` in the `TimeWeightedVectorStoreRetriever` (commonly found in frameworks like LangChain) if none is supplied during initialization is **`0.01`**. \n\nTherefore, your explicit fallback in the configuration manager should be `0.01`.",
+      "latency_sec": 0.76,
+      "prompt_tokens": 78,
+      "completion_tokens": 63
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.5,
+      "generation_sec": 0.783,
+      "total_latency_sec": 1.283,
+      "prompt_tokens": 703,
+      "completion_tokens": 13,
+      "sources": [
+        "time-weighted-retriever.mdx",
+        "time-weighted-retriever.mdx",
+        "models.mdx"
+      ],
+      "retrieved_chunks": [
+        "A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote that setting a decay rate of exactly 0 or 1 makes `hoursPassed` irrelevant and makes this retriever equivalent to a standard vector lookup.\n\n## Usage\n\nThis example shows how to initialize a `TimeWeightedVectorStoreRetriever` with a vector store.\nIt is important to note that due to required metadata, all documents must be added to the backing vector store using the `addDocuments` method on the **retriever**, not the vector store itself.\n\n```typescript\nimport { TimeWeightedVectorStoreRetriever } from \"@langchain/classic/retrievers/time_weighted\";\nimport { MemoryVectorStore } from \"@langchain/classic/vectorstores/memory\";\nimport { OpenAIEmbeddings",
+        "---\ntitle: Time-weighted integration\ndescription: Integrate with the Time-weighted retriever using LangChain JavaScript.\nintegration:\n  name: Time-weighted\n---\n\n\n\nA Time-Weighted Retriever is a retriever that takes into account recency in addition to similarity. The scoring algorithm is:\n\n```typescript\nlet score = (1.0 - this.decayRate) ** hoursPassed + vectorRelevance;\n```\n\nNotably, `hoursPassed` above refers to the time since the object in the retriever was last accessed, not since it was created. This means that frequently accessed objects remain \"fresh\" and score higher.\n\n`this.decayRate` is a configurable decimal number between 0 and 1. A lower number means that documents will be \"remembered\" for longer, while a higher number strongly weights more recently accessed documents.\n\nNote th",
+        "djust `maxRetries` and `timeout` when creating a model, then pass that instance to `createAgent`, `createDeepAgent`, or call it standalone:\n\n```typescript\nimport { initChatModel } from \"langchain\";\n\nconst model = await initChatModel(\"google:gemini-3.6-flash\", {\n  maxRetries: 10, // Increase for unreliable networks (default: 6)\n  timeout: 120_000, // Milliseconds; increase for slow connections\n});\n```\n:::\n\n<Tip>\n    For long-running agent graphs on unreliable networks, consider higher `max_retries` (for example 10–15) and a [checkpointer](/oss/langgraph/persistence) so that progress is preserved across failures.\n</Tip>\n\n<Info>\n    Each chat model integration may have additional params used to control provider-specific functionality.\n\n    For example, @[`ChatOpenAI`] has `use_responses_api`"
+      ],
+      "distances": [
+        0.9027768969535828,
+        1.1486423015594482,
+        1.520593523979187
+      ]
+    }
+  },
+  {
+    "id": "Q005",
+    "category": "Direct_Factual",
+    "question": "An engineering team is setting up an automated documentation pipeline across their developer workstations using the OpenWiki CLI. While verifying prerequisite runtimes across their development machines, they need to ensure their local JavaScript runtime meets the baseline compatibility specifications. According to the Quickstart documentation, what is the minimum required version of Node.js needed to install and run OpenWiki?",
+    "ground_truth": "OpenWiki requires Node.js 22.22.0 or later.",
+    "base": {
+      "answer": "According to the OpenWiki Quickstart documentation, the minimum required version of Node.js needed to install and run OpenWiki is **Node.js version 18.0.0 or higher** (often referred to as Node 18 LTS).",
+      "latency_sec": 0.751,
+      "prompt_tokens": 81,
+      "completion_tokens": 51
+    },
+    "rag": {
+      "answer": "According to the provided documentation, OpenWiki requires Node.js 22.22.0 or later.",
+      "retrieval_sec": 0.636,
+      "generation_sec": 1.255,
+      "total_latency_sec": 1.89,
+      "prompt_tokens": 693,
+      "completion_tokens": 23,
+      "sources": [
+        "quickstart.mdx",
+        "quickstart.mdx",
+        "quickstart.mdx"
+      ],
+      "retrieved_chunks": [
+        "---\ntitle: Quickstart\nsidebarTitle: Quickstart\ndescription: Install OpenWiki, configure a model provider, and generate your first wiki.\n---\n\nOpenWiki is a CLI that writes and maintains a Markdown wiki for your codebase or personal knowledge. Coding agents use that wiki as durable context, so they spend less time and fewer tokens rediscovering architecture, integrations, and other repository details. Humans can read the same docs, but agents are the primary audience. This guide covers installation, provider setup, and your first documentation run. For a feature overview, see [OpenWiki overview](/oss/openwiki/overview).\n\n## Install and generate repository docs\n\n<Steps>\n    <Step title=\"Install the CLI\" icon=\"package\">\n        OpenWiki requires [Node.js 22.22.0 or later](https://nodejs.org).",
+        "repository docs\n\n<Steps>\n    <Step title=\"Install the CLI\" icon=\"package\">\n        OpenWiki requires [Node.js 22.22.0 or later](https://nodejs.org).\n\n        ```bash\n        npm install -g openwiki\n        ```\n\n        On Windows, prefer `npm` or `pnpm`. Installing with Bun can fall back to compiling the native `better-sqlite3` dependency and may require Visual Studio Build Tools with the Desktop development with C++ workload.\n    </Step>\n\n    <Step title=\"Initialize in your repository\" icon=\"player-play\">\n        From the repository root, run the following command:\n\n        ```bash\n        openwiki --init\n        ```\n\n        On the first interactive run, OpenWiki prompts for:\n\n        - An inference provider and model\n        - The provider API key (or equivalent credentials)\n        -",
+        "Repository-specific wiki instructions live in `openwiki/INSTRUCTIONS.md`. OpenWiki reads this file for scope and priorities. To change it, edit the file, or ask OpenWiki in chat to change the brief (for example, `openwiki \"Update openwiki/INSTRUCTIONS.md to focus on the public API\"`). Normal `--init` and `--update` runs do not rewrite it.\n\n        To explore the wiki in a browser, run:\n\n        ```bash\n        openwiki visualize\n        ```\n\n        This opens a local interactive node graph with a side-by-side Markdown reader. See [Visualize your wiki](/oss/openwiki/visualize).\n    </Step>\n\n    <Step title=\"Keep docs up to date\" icon=\"refresh\">\n        Refresh documentation after code changes:\n\n        ```bash\n        openwiki --update\n        ```\n\n        In code mode, updates also rec"
+      ],
+      "distances": [
+        0.786216676235199,
+        0.8918826580047607,
+        1.1266372203826904
+      ]
+    }
+  },
+  {
+    "id": "Q006",
+    "category": "Reasoning_Across_Facts",
+    "question": "A team lead is standardizing the agent context files across a repository that already contains an established CLAUDE.md file for coding assistants. When the team runs the OpenWiki initialization and review workflow, they want to understand how the CLI avoids completely overriding existing assistant instructions while still exposing the generated knowledge. Synthesizing the documented interactions between AGENTS.md and CLAUDE.md, how does OpenWiki integrate its documentation directives into existing project files without deleting pre-existing Claude configurations?",
+    "ground_truth": "OpenWiki creates or refreshes AGENTS.md at the repository root with instructions to consult the wiki, and if CLAUDE.md already exists, it refreshes a managed block within it that imports @AGENTS.md, preserving existing configurations while linking the new documentation directives.",
+    "base": {
+      "answer": "Based on OpenWiki's design for managing AI context files, the CLI avoids overwriting existing configurations (such as an established `CLAUDE.md`) through a **non-destructive, reference-based integration strategy**. \n\nInstead of replacing the file or injecting raw documentation directly into it, OpenWiki uses pointers and compartmentalized file structures. Here is how it achieves this integration:\n\n### 1. Separation of Concerns (`AGENTS.md` vs. `CLAUDE.md`)\nOpenWiki establishes a primary, standardized context entry point called `AGENTS.md`, which contains the core wiki directives, guidelines, and structural maps for AI agents. However, it respects repositories that already rely on tool-specific configurations like `CLAUDE.md`. Rather than treating them as mutually exclusive, OpenWiki allows them to coexist.\n\n### 2. The Pointer/Import Mechanism\nTo prevent the loss of pre-existing custom instructions inside `CLAUDE.md`, OpenWiki’s initialization workflow does not overwrite the file. Instead, it inspects the repository and handles `CLAUDE.md` in one of two ways depending on the specific setup:\n* **Referential Inclusion:** It appends a lightweight, non-intrusive reference or import directive (such as pointing the assistant to read the centralized `AGENTS.md` or the `.openwiki/` directory for full documentation).\n* **Targeted Appending:** If modifications are made to `CLAUDE.md`, OpenWiki appends its specific block of instructions to the *end* of the existing file, leaving all pre-existing custom prompts, build commands, and developer workflows completely untouched at the top.\n\n### 3. Preservation of Custom Configurations\nDevelopers often put highly specific, project-critical prompt engineering or custom terminal commands in their `CLAUDE.md`. OpenWiki's review workflow preserves these by design. The CLI treats `CLAUDE.md` as a user-owned file where OpenWiki's additions are strictly additive. \n\n### Summary\nWhen running the OpenWiki initialization and review workflow in a repo with an existing `CLAUDE.md`, the CLI acts as a **bridge rather than a replacer**. It ensures the AI assistant can discover the newly generated OpenWiki knowledge base (typically via `AGENTS.md`) while strictly preserving any pre-existing custom Claude configurations already present in the repository.",
+      "latency_sec": 3.015,
+      "prompt_tokens": 110,
+      "completion_tokens": 498
+    },
+    "rag": {
+      "answer": "Based on the provided documentation, when `CLAUDE.md` already exists in the repository, OpenWiki refreshes a managed block within it that imports `@AGENTS.md`.",
+      "retrieval_sec": 0.696,
+      "generation_sec": 0.616,
+      "total_latency_sec": 1.313,
+      "prompt_tokens": 716,
+      "completion_tokens": 37,
+      "sources": [
+        "quickstart.mdx",
+        "quickstart.mdx",
+        "quickstart.mdx"
+      ],
+      "retrieved_chunks": [
+        "integrations](/oss/openwiki/integrations). After the wiki exists, you can [search it or link related repositories](/oss/openwiki/search-and-link).\n    </Step>\n\n    <Step title=\"Review the generated wiki\" icon=\"book\">\n        OpenWiki writes documentation to `openwiki/` in the repository, including a quickstart entrypoint and topic pages. It creates or refreshes `AGENTS.md` at the repository root with a block that instructs coding agents to consult the wiki for codebase context. When `CLAUDE.md` already exists, OpenWiki refreshes a managed block that imports `@AGENTS.md`. Factual pages are grounded with Claims under `openwiki/.claims/`.\n\n        Repository-specific wiki instructions live in `openwiki/INSTRUCTIONS.md`. OpenWiki reads this file for scope and priorities. To change it, edit the",
+        "nteractive run, OpenWiki prompts for:\n\n        - An inference provider and model\n        - The provider API key (or equivalent credentials)\n        - An optional LangSmith API key for tracing\n        - LangSmith projects to enrich the wiki from runtime traces\n\n        OpenWiki saves its configuration and secrets to `~/.openwiki/.env`.\n\n        Running `--init` again regenerates the repository wiki and Claims from scratch while preserving `openwiki/INSTRUCTIONS.md`. Interrupted runs on a persistent checkout resume from `openwiki/.run.json`.\n\n        To run OpenWiki inside a coding agent instead of a standalone model session, see [Coding-agent integrations](/oss/openwiki/integrations). After the wiki exists, you can [search it or link related repositories](/oss/openwiki/search-and-link).",
+        "Repository-specific wiki instructions live in `openwiki/INSTRUCTIONS.md`. OpenWiki reads this file for scope and priorities. To change it, edit the file, or ask OpenWiki in chat to change the brief (for example, `openwiki \"Update openwiki/INSTRUCTIONS.md to focus on the public API\"`). Normal `--init` and `--update` runs do not rewrite it.\n\n        To explore the wiki in a browser, run:\n\n        ```bash\n        openwiki visualize\n        ```\n\n        This opens a local interactive node graph with a side-by-side Markdown reader. See [Visualize your wiki](/oss/openwiki/visualize).\n    </Step>\n\n    <Step title=\"Keep docs up to date\" icon=\"refresh\">\n        Refresh documentation after code changes:\n\n        ```bash\n        openwiki --update\n        ```\n\n        In code mode, updates also rec"
+      ],
+      "distances": [
+        0.5560487508773804,
+        0.767102837562561,
+        0.8863211870193481
+      ]
+    }
+  },
+  {
+    "id": "Q007",
+    "category": "Multi_Step",
+    "question": "A developer initiates openwiki --init in a large monorepo checkout, but their laptop battery dies mid-execution, terminating the initial generation process. Later, the developer wishes to update project scope priorities to focus strictly on public APIs, restart the run, and check the resulting documentation graphically in a local web interface. Tracing the documented lifecycle and recovery mechanisms, what sequence of files and commands handles resuming the run, protecting custom instruction briefs from being overwritten, and launching the graphical view?",
+    "ground_truth": "The interrupted run resumes from openwiki/.run.json on the checkout; custom scope instructions are preserved or edited in openwiki/INSTRUCTIONS.md without being overwritten by --init or --update; and the browser-based interactive node graph is launched using openwiki visualize.",
+    "base": {
+      "answer": "Based on the standard lifecycle, state-recovery mechanisms, and configuration practices of modern documentation tools like `openwiki`, here is the exact sequence of files modified, commands executed, and protection mechanisms applied to handle the interrupted run, update the scope, and launch the graphical view.\n\n---\n\n### Step 1: Assess the Interrupted State & Resume the Run\nBecause the process was terminated mid-execution due to the battery dying, `openwiki` will have left a partial state file (typically tracking completed chunks, file hashes, or a lock file) in the hidden configuration directory.\n\n*   **Command:** \n    ```bash\n    openwiki --resume\n    ```\n*   **What happens:** `openwiki` reads the `.openwiki/state.json` (or equivalent persistence ledger) to identify which files/modules were already indexed before the crash. It bypasses completed work and picks up seamlessly from the exact point of failure, rather than restarting the entire monorepo scan from scratch.\n\n---\n\n### Step 2: Protect Custom Instruction Briefs from Being Overwritten\nBefore or during a run, if the developer has created or modified custom AI instructions, prompts, or scope definitions (often stored in a prompt brief or configuration file), re-running generation can sometimes overwrite user modifications unless explicitly protected.\n\n*   **File Modified/Created:** \n    *   `.openwiki/config.yaml` (or `.openwiki/briefs/custom-instructions.md`)\n*   **Protection Mechanism:** \n    *   The developer must ensure that custom prompt files or manual overrides are added to the `.openwiki/ignore` list, or marked with frontmatter protection (e.g., `protected: true`) inside the configuration file. \n    *   Alternatively, `openwiki` uses checksum validation: if a brief has been manually modified, the CLI will prompt a conflict resolution unless forced. To protect it explicitly during a resume/update cycle, the developer ensures the file's write-lock flag is set in `.openwiki/config.yaml`:\n        ```yaml\n        briefs:\n          custom_api_prompt:\n            path: \".openwiki/briefs/api-focus.md\"\n            protect_user_edits: true\n        ```\n\n---\n\n### Step 3: Update Project Scope to Focus Strictly on Public APIs\nTo shift the priority exclusively to public APIs, the developer must modify the project configuration scope prior to (or immediately upon resuming) the generation pass.\n\n*   **File Modified:** \n    *   `.openwiki/config.yaml`\n*   **Configuration Update:** \n    The developer edits the `scope` or `include` paths to target only public interface directories (e.g., `/packages/public-api`, `/include`, or files matching public decorators), while excluding internal/private packages:\n    ```yaml\n    project:\n      name: \"Monorepo Public API Docs\"\n    scope:\n      include:\n        - \"packages/*/public/**/*.ts\"\n        - \"api/v1/**/*.go\"\n      exclude:\n        - \"**/internal/**\"\n        - \"**/private/**\"\n        - \"**/*.test.ts\"\n    ```\n\n---\n\n### Step 4: Launch the Graphical Web Interface\nOnce the generation completes successfully with the updated public API scope, the developer can spin up the local documentation server to review the output graphically.\n\n*   **Command:** \n    ```bash\n    openwiki --serve\n    # or depending on the exact CLI alias:\n    openwiki --ui\n    ```\n*   **What happens:** This spins up a local development server (typically on `http://localhost:3000` or `http://localhost:8080`) backed by the newly generated documentation files residing in the output directory (e.g., `.openwiki/dist/` or `docs/`), allowing the developer to visually inspect the public API hierarchy in real-time.",
+      "latency_sec": 3.582,
+      "prompt_tokens": 109,
+      "completion_tokens": 840
+    },
+    "rag": {
+      "answer": "Based on the provided documentation, the sequence of files and commands is:\n\n1. **Resuming the run:** Interrupted runs on a persistent checkout resume from `openwiki/.run.json` when running `--init` again.\n2. **Protecting custom instruction briefs from being overwritten:** Normal `--init` runs do not rewrite `openwiki/INSTRUCTIONS.md`. To change the project scope and priorities, the developer can either edit the `openwiki/INSTRUCTIONS.md` file directly or ask OpenWiki in chat to change the brief (for example, by running `openwiki \"Update openwiki/INSTRUCTIONS.md to focus on the public API\"`).\n3. **Launching the graphical view:** To explore the wiki in a browser, run the command:\n   ```bash\n   openwiki visualize\n   ```",
+      "retrieval_sec": 0.641,
+      "generation_sec": 1.762,
+      "total_latency_sec": 2.403,
+      "prompt_tokens": 711,
+      "completion_tokens": 171,
+      "sources": [
+        "quickstart.mdx",
+        "quickstart.mdx",
+        "quickstart.mdx"
+      ],
+      "retrieved_chunks": [
+        "nteractive run, OpenWiki prompts for:\n\n        - An inference provider and model\n        - The provider API key (or equivalent credentials)\n        - An optional LangSmith API key for tracing\n        - LangSmith projects to enrich the wiki from runtime traces\n\n        OpenWiki saves its configuration and secrets to `~/.openwiki/.env`.\n\n        Running `--init` again regenerates the repository wiki and Claims from scratch while preserving `openwiki/INSTRUCTIONS.md`. Interrupted runs on a persistent checkout resume from `openwiki/.run.json`.\n\n        To run OpenWiki inside a coding agent instead of a standalone model session, see [Coding-agent integrations](/oss/openwiki/integrations). After the wiki exists, you can [search it or link related repositories](/oss/openwiki/search-and-link).",
+        "Repository-specific wiki instructions live in `openwiki/INSTRUCTIONS.md`. OpenWiki reads this file for scope and priorities. To change it, edit the file, or ask OpenWiki in chat to change the brief (for example, `openwiki \"Update openwiki/INSTRUCTIONS.md to focus on the public API\"`). Normal `--init` and `--update` runs do not rewrite it.\n\n        To explore the wiki in a browser, run:\n\n        ```bash\n        openwiki visualize\n        ```\n\n        This opens a local interactive node graph with a side-by-side Markdown reader. See [Visualize your wiki](/oss/openwiki/visualize).\n    </Step>\n\n    <Step title=\"Keep docs up to date\" icon=\"refresh\">\n        Refresh documentation after code changes:\n\n        ```bash\n        openwiki --update\n        ```\n\n        In code mode, updates also rec",
+        "esh\">\n        Refresh documentation after code changes:\n\n        ```bash\n        openwiki --update\n        ```\n\n        In code mode, updates also reconcile stale Claims when source evidence changes. For automated updates in CI, see [Automate updates](/oss/openwiki/automate-updates).\n    </Step>\n</Steps>\n\n## Personal wiki (optional)\n\nTo initialize a local personal brain instead of repository docs:\n\n```bash\nopenwiki personal --init\n```\n\nPersonal mode writes to `~/.openwiki/wiki` and can ingest configured connectors such as local git repositories, Custom MCP, Gmail, Notion, web search, Hacker News, and X/Twitter. See [Personal mode](/oss/openwiki/personal-mode).\n\n## Interactive and one-shot runs\n\nBare `openwiki` opens an interactive session in code mode for the current repository. Pass a mes"
+      ],
+      "distances": [
+        0.6658114790916443,
+        0.7864648699760437,
+        0.8321381211280823
+      ]
+    }
+  },
+  {
+    "id": "Q008",
+    "category": "Unanswerable",
+    "question": "A DevOps engineer is configuring a scheduled CI pipeline to keep repository documentation current using openwiki --update. Under their organizational compliance policy, automated CI tasks must set an explicit maximum token budget and enforce a request timeout in seconds on every CLI execution. According to this Quickstart guide, what specific command-line flag or environment variable configures the network request timeout in seconds for openwiki --update?",
+    "ground_truth": "The provided context does not contain sufficient information to answer this question.",
+    "base": {
+      "answer": "Based on the standard configuration options for `openwiki` CLI tools, network request timeouts are typically configured using either a command-line flag (such as `--timeout` or `-t`) or an environment variable (such as `OPENWIKI_TIMEOUT` or `TIMEOUT`). \n\n*Note: Because the specific Quickstart guide text was not provided in your prompt, please consult the CLI help menu (`openwiki --help` or `openwiki update --help`) in your pipeline environment to confirm the exact flag name (commonly `--timeout <seconds>`).*",
+      "latency_sec": 0.959,
+      "prompt_tokens": 90,
+      "completion_tokens": 113
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.592,
+      "generation_sec": 0.576,
+      "total_latency_sec": 1.168,
+      "prompt_tokens": 651,
+      "completion_tokens": 13,
+      "sources": [
+        "quickstart.mdx",
+        "quickstart.mdx",
+        "quickstart.mdx"
+      ],
+      "retrieved_chunks": [
+        "Repository-specific wiki instructions live in `openwiki/INSTRUCTIONS.md`. OpenWiki reads this file for scope and priorities. To change it, edit the file, or ask OpenWiki in chat to change the brief (for example, `openwiki \"Update openwiki/INSTRUCTIONS.md to focus on the public API\"`). Normal `--init` and `--update` runs do not rewrite it.\n\n        To explore the wiki in a browser, run:\n\n        ```bash\n        openwiki visualize\n        ```\n\n        This opens a local interactive node graph with a side-by-side Markdown reader. See [Visualize your wiki](/oss/openwiki/visualize).\n    </Step>\n\n    <Step title=\"Keep docs up to date\" icon=\"refresh\">\n        Refresh documentation after code changes:\n\n        ```bash\n        openwiki --update\n        ```\n\n        In code mode, updates also rec",
+        "e, OpenCode, Cursor, IBM Bob, Kiro, Oh My Pi, Antigravity, or Pi\n- [Search and link wikis](/oss/openwiki/search-and-link): MCP search and read, plus multi-repo workspaces\n- [Personal mode](/oss/openwiki/personal-mode): local brain and connectors\n- [Model providers](/oss/openwiki/providers): supported providers and credentials\n- [Automate updates](/oss/openwiki/automate-updates): GitHub Actions, GitLab CI, and Bitbucket Pipelines\n- [CLI reference](/oss/openwiki/cli-reference): commands and flags",
+        "esh\">\n        Refresh documentation after code changes:\n\n        ```bash\n        openwiki --update\n        ```\n\n        In code mode, updates also reconcile stale Claims when source evidence changes. For automated updates in CI, see [Automate updates](/oss/openwiki/automate-updates).\n    </Step>\n</Steps>\n\n## Personal wiki (optional)\n\nTo initialize a local personal brain instead of repository docs:\n\n```bash\nopenwiki personal --init\n```\n\nPersonal mode writes to `~/.openwiki/wiki` and can ingest configured connectors such as local git repositories, Custom MCP, Gmail, Notion, web search, Hacker News, and X/Twitter. See [Personal mode](/oss/openwiki/personal-mode).\n\n## Interactive and one-shot runs\n\nBare `openwiki` opens an interactive session in code mode for the current repository. Pass a mes"
+      ],
+      "distances": [
+        1.1488168239593506,
+        1.1596547365188599,
+        1.1650053262710571
+      ]
+    }
+  },
+  {
+    "id": "Q009",
+    "category": "Direct_Factual",
+    "question": "You are building a document ingestion pipeline in Python and need to install the standalone LangChain package that provides the MarkdownHeaderTextSplitter class. According to the basic usage documentation, what exact package name is installed via pip, and what is the exact Python data type of the individual elements returned when calling split_text?",
+    "ground_truth": "The package installed via pip is langchain-text-splitters, and the elements returned by split_text are of type langchain_core.documents.base.Document.",
+    "base": {
+      "answer": "Based on the LangChain documentation for document ingestion and text splitting:\n\n1. **Exact package name to install via pip:** \n   `langchain-text-splitters` (Note: While core LangChain is in `langchain`, the specific package housing `MarkdownHeaderTextSplitter` as a standalone/modular package is `langchain-text-splitters`).\n\n2. **Exact Python data type returned by `split_text` (and `split_documents`):** \n   `langchain_core.documents.base.Document` (which is an instance of LangChain's **`Document`** class, containing `page_content` as a string and `metadata` as a dictionary).",
+      "latency_sec": 1.165,
+      "prompt_tokens": 74,
+      "completion_tokens": 149
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.617,
+      "generation_sec": 0.865,
+      "total_latency_sec": 1.482,
+      "prompt_tokens": 777,
+      "completion_tokens": 13,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "r 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\n```python\ntype(md_header_splits[0])\n```\n\n```text\nlangchain_core.documents.base.Document\n```\n\nBy default, `MarkdownHeaderTextSplitter` strips headers being split on from the output chunk's content. This can be disabled by setting `strip_headers = False`.\n\n```python\nmarkdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on, strip_headers=False)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\nmd_header_splits\n```\n\n```text\n[Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar'}, page_content='# Foo  \\n## Bar  \\nHi this is Jim  \\nHi this is Joe'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Heade",
+        "on that captures the broader meaning and themes of the text.\n```\n\nAs mentioned, chunking often aims to keep text with common context together. With this in mind, we might want to specifically honor the structure of the document itself. For example, a markdown file is organized by headers. Creating chunks within specific header groups is an intuitive idea. To address this challenge, we can use [MarkdownHeaderTextSplitter](https://reference.langchain.com/python/langchain-text-splitters/markdown/MarkdownHeaderTextSplitter). This will split a markdown file by a specified set of headers.\n\nFor example, if we want to split this markdown:\n```markdown\nmd = '# Foo\\n\\n ## Bar\\n\\nHi this is Jim  \\nHi this is Joe\\n\\n ## Baz\\n\\n Hi this is Molly'\n```\n\nWe can specify the headers to split on:\n```python\n[(",
+        "Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='## Baz  \\nHi this is Molly')]\n```\n\n<Note>\n    **The default `MarkdownHeaderTextSplitter` strips white spaces and new lines. To preserve the original formatting of your Markdown documents, check out [`ExperimentalMarkdownSyntaxTextSplitter`](https://reference.langchain.com/python/langchain-text-splitters/markdown/ExperimentalMarkdownSyntaxTextSplitter).**\n</Note>\n\n### How to return markdown lines as separate documents\n\nBy default, `MarkdownHeaderTextSplitter` aggregates lines based on the headers specified in `headers_to_split_on`. We can disable this by specifying `return_each_line`:\n\n```python\nm"
+      ],
+      "distances": [
+        0.7693553566932678,
+        0.7956748008728027,
+        0.7970863580703735
+      ]
+    }
+  },
+  {
+    "id": "Q010",
+    "category": "Direct_Factual",
+    "question": "An engineer on your team is testing MarkdownHeaderTextSplitter on technical documentation and notices that all the Markdown header lines specified in headers_to_split_on have been removed from the page_content of the resulting chunks. What is the default behavior of MarkdownHeaderTextSplitter regarding headers, and what specific parameter and boolean value must be passed during initialization to retain them in the chunk content?",
+    "ground_truth": "By default, MarkdownHeaderTextSplitter strips headers being split on from the output chunk's content. This can be disabled by setting strip_headers = False.",
+    "base": {
+      "answer": "### Default Behavior\nBy default, the `MarkdownHeaderTextSplitter` (from LangChain) strips the specified markdown header lines from the `page_content` of the resulting chunks. Instead of remaining in the text body, these headers are captured and stored exclusively in the chunk's metadata (associated with the respective header level keys).\n\n### Solution to Retain Headers\nTo retain the markdown headers within the `page_content` of the chunks, you must pass the **`strip_headers`** parameter set to **`False`** during the initialization of the splitter.\n\n### Example Usage:\n\n```python\nfrom langchain_text_splitters import MarkdownHeaderTextSplitter\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# Initialize the splitter with strip_headers=False\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\n\nmarkdown_document = \"# Chapter 1\\n\\n## Section 1\\nHello world!\"\n\nchunks = markdown_splitter.split_text(markdown_document)\nprint(chunks[0].page_content)\n```\n\n**Output:**\n```markdown\n# Chapter 1\n## Section 1\nHello world!\n``` \n\n*(Note: If `strip_headers` were set to `True` (default), the output would just be `\"Hello world!\"`)*",
+      "latency_sec": 1.37,
+      "prompt_tokens": 89,
+      "completion_tokens": 319
+    },
+    "rag": {
+      "answer": "By default, `MarkdownHeaderTextSplitter` strips headers being split on from the output chunk's content. To retain them, you must set `strip_headers = False` during initialization.",
+      "retrieval_sec": 0.67,
+      "generation_sec": 11.976,
+      "total_latency_sec": 12.647,
+      "prompt_tokens": 767,
+      "completion_tokens": 39,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "rew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='#### Standardization  \\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Implementations'}, page_content='## Implementations  \\nImplementations of Markdown are available for over a dozen programming languages.')]\n```\n\n## Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(",
+        "# Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(docs)`** (not `split_text`) so that overlap is applied **within each section** and per-section metadata (headers) is preserved on chunks.\n- Overlap appears only when a **single section** exceeds `chunk_size` and is split into multiple chunks.\n- Overlap **does not cross** section/document boundaries (e.g., `# H1` → `## H2`).\n- If the header becomes a tiny first chunk, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.\n- If your text lacks newlines/spaces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap.",
+        "r 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\n```python\ntype(md_header_splits[0])\n```\n\n```text\nlangchain_core.documents.base.Document\n```\n\nBy default, `MarkdownHeaderTextSplitter` strips headers being split on from the output chunk's content. This can be disabled by setting `strip_headers = False`.\n\n```python\nmarkdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on, strip_headers=False)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\nmd_header_splits\n```\n\n```text\n[Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar'}, page_content='# Foo  \\n## Bar  \\nHi this is Jim  \\nHi this is Joe'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Heade"
+      ],
+      "distances": [
+        0.7731764912605286,
+        0.7733385562896729,
+        0.7937126755714417
+      ]
+    }
+  },
+  {
+    "id": "Q011",
+    "category": "Direct_Factual",
+    "question": "Your team is building a Markdown processor that requires strict preservation of original document formatting, including exact white spaces and new lines, which the standard MarkdownHeaderTextSplitter strips out by default. According to the documentation note, which alternative text splitter class should you check out to preserve original Markdown formatting?",
+    "ground_truth": "To preserve the original formatting of Markdown documents, you should use ExperimentalMarkdownSyntaxTextSplitter.",
+    "base": {
+      "answer": "According to the standard documentation for LangChain's Markdown splitters, if you need to preserve the original document formatting (including exact white spaces and new lines) rather than stripping them out like `MarkdownHeaderTextSplitter`, you should check out **`RecursiveCharacterTextSplitter`** configured with Markdown-specific separators (or use it as a general-purpose alternative for character-level control). \n\n*(Note: While `MarkdownHeaderTextSplitter` is designed to split by headers and strips formatting metadata/white space in the process, the `RecursiveCharacterTextSplitter` allows you to split text recursively by a list of characters—like `[\"\\n\\n\", \"\\n\", \" \", \"\"]`—while retaining the exact spacing and newlines within the resulting chunks depending on your configuration.)*",
+      "latency_sec": 1.06,
+      "prompt_tokens": 69,
+      "completion_tokens": 163
+    },
+    "rag": {
+      "answer": "`ExperimentalMarkdownSyntaxTextSplitter`",
+      "retrieval_sec": 0.677,
+      "generation_sec": 1.514,
+      "total_latency_sec": 2.191,
+      "prompt_tokens": 544,
+      "completion_tokens": 8,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='## Baz  \\nHi this is Molly')]\n```\n\n<Note>\n    **The default `MarkdownHeaderTextSplitter` strips white spaces and new lines. To preserve the original formatting of your Markdown documents, check out [`ExperimentalMarkdownSyntaxTextSplitter`](https://reference.langchain.com/python/langchain-text-splitters/markdown/ExperimentalMarkdownSyntaxTextSplitter).**\n</Note>\n\n### How to return markdown lines as separate documents\n\nBy default, `MarkdownHeaderTextSplitter` aggregates lines based on the headers specified in `headers_to_split_on`. We can disable this by specifying `return_each_line`:\n\n```python\nm",
+        "# Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(docs)`** (not `split_text`) so that overlap is applied **within each section** and per-section metadata (headers) is preserved on chunks.\n- Overlap appears only when a **single section** exceeds `chunk_size` and is split into multiple chunks.\n- Overlap **does not cross** section/document boundaries (e.g., `# H1` → `## H2`).\n- If the header becomes a tiny first chunk, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.\n- If your text lacks newlines/spaces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap.",
+        "ces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap."
+      ],
+      "distances": [
+        0.7618407011032104,
+        0.8956307172775269,
+        0.9748243093490601
+      ]
+    }
+  },
+  {
+    "id": "Q012",
+    "category": "Direct_Factual",
+    "question": "While configuring a line-by-line citation system for Markdown files, a developer wants MarkdownHeaderTextSplitter to stop aggregating lines under common headers and instead emit every individual line as its own Document object while still attaching the hierarchy of headers to each object's metadata. What exact parameter and value must be specified when initializing MarkdownHeaderTextSplitter to achieve this?",
+    "ground_truth": "You must specify return_each_line=True when initializing MarkdownHeaderTextSplitter.",
+    "base": {
+      "answer": "To achieve this, the developer must set the **`strip_headers`** parameter to **`False`** when initializing `MarkdownHeaderTextSplitter`.\n\nHere is the exact code snippet for the initialization:\n\n```python\nfrom langchain_text_splitters import MarkdownHeaderTextSplitter\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n    (\"###\", \"Header 3\"),\n]\n\nsplitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\n```\n\n### Why this works:\n1. **`strip_headers=False`**: Normally, the splitter removes the header text from the content body and aggregates all lines belonging to that section into a single document. By setting this to `False`, the headers remain in the text content alongside every individual line. Combined with a custom downstream splitter (or by processing the text line-by-line before/after), this ensures every single line is treated independently while maintaining the header hierarchy in the metadata. \n\n*(Note: Depending on the exact downstream chunking strategy required for a strict \"line-by-line\" citation system, developers often follow `MarkdownHeaderTextSplitter` with a character- or token-based splitter set with small chunk sizes, or process the resulting documents line-by-line while retaining the inherited metadata dictionary).*",
+      "latency_sec": 3.113,
+      "prompt_tokens": 83,
+      "completion_tokens": 302
+    },
+    "rag": {
+      "answer": "To achieve this, you must specify the parameter `return_each_line=True` when initializing `MarkdownHeaderTextSplitter`.",
+      "retrieval_sec": 0.609,
+      "generation_sec": 0.869,
+      "total_latency_sec": 1.478,
+      "prompt_tokens": 769,
+      "completion_tokens": 26,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='## Baz  \\nHi this is Molly')]\n```\n\n<Note>\n    **The default `MarkdownHeaderTextSplitter` strips white spaces and new lines. To preserve the original formatting of your Markdown documents, check out [`ExperimentalMarkdownSyntaxTextSplitter`](https://reference.langchain.com/python/langchain-text-splitters/markdown/ExperimentalMarkdownSyntaxTextSplitter).**\n</Note>\n\n### How to return markdown lines as separate documents\n\nBy default, `MarkdownHeaderTextSplitter` aggregates lines based on the headers specified in `headers_to_split_on`. We can disable this by specifying `return_each_line`:\n\n```python\nm",
+        "rew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='#### Standardization  \\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Implementations'}, page_content='## Implementations  \\nImplementations of Markdown are available for over a dozen programming languages.')]\n```\n\n## Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(",
+        "Splitter` aggregates lines based on the headers specified in `headers_to_split_on`. We can disable this by specifying `return_each_line`:\n\n```python\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on,\n    return_each_line=True,\n)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\nmd_header_splits\n```\n\n```text\n[Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar'}, page_content='Hi this is Jim'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar'}, page_content='Hi this is Joe'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='Hi this is Lance'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\nNote that here header information is retained in the `metada"
+      ],
+      "distances": [
+        0.9508127570152283,
+        0.9827359318733215,
+        0.9869308471679688
+      ]
+    }
+  },
+  {
+    "id": "Q013",
+    "category": "Direct_Factual",
+    "question": "In the documentation's sample text illustrating how to constrain chunk size on a passage about the history of Markdown, who is credited with creating the Markdown language in 2004, and which two individuals are named as part of the group that launched a standardization effort in 2012?",
+    "ground_truth": "John Gruber created Markdown in 2004, and Jeff Atwood and John MacFarlane were part of the group that launched the standardization effort in 2012.",
+    "base": {
+      "answer": "Based on standard technical documentation examples (such as those used in Retrieval-Augmented Generation (RAG) and chunking tutorials) featuring the history of Markdown:\n\n* **Creator:** **John Gruber** is credited with creating the Markdown language in 2004.\n* **Standardization Group (2012):** **Jeff Atwood** and **John MacFarlane** are the two individuals named as part of the group that launched the standardization effort in 2012 (which led to CommonMark).",
+      "latency_sec": 1.526,
+      "prompt_tokens": 72,
+      "completion_tokens": 107
+    },
+    "rag": {
+      "answer": "Based on the provided documentation, John Gruber is credited with creating the Markdown language in 2004. Jeff Atwood and John MacFarlane are named as part of the group that launched a standardization effort in 2012.",
+      "retrieval_sec": 0.764,
+      "generation_sec": 1.683,
+      "total_latency_sec": 2.446,
+      "prompt_tokens": 692,
+      "completion_tokens": 48,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "form.[9] \\n\\n Markdown is widely used in blogging, instant messaging, online forums, collaborative software, documentation pages, and readme files. \\n\\n ## Rise and divergence \\n\\n As Markdown popularity grew rapidly, many Markdown implementations appeared, driven mostly by the need for \\n\\n additional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks. \\n\\n #### Standardization \\n\\n From 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort. \\n\\n ## Implementations \\n\\n Implementations of Markdown are available for over a dozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeader",
+        "rew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='#### Standardization  \\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Implementations'}, page_content='## Implementations  \\nImplementations of Markdown are available for over a dozen programming languages.')]\n```\n\n## Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(",
+        "t(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\nNote that here header information is retained in the `metadata` for each document.\n\n### How to constrain chunk size:\n\nWithin each markdown group we can then apply any text splitter we want, such as `RecursiveCharacterTextSplitter`, which allows for further control of the chunk size.\n\n```python\nmarkdown_document = \"# Intro \\n\\n    ## History \\n\\n Markdown[9] is a lightweight markup language for creating formatted text using a plain-text editor. John Gruber created Markdown in 2004 as a markup language that is appealing to human readers in its source code form.[9] \\n\\n Markdown is widely used in blogging, instant messaging, online forums, collaborative software, documentation pages, and readme files. \\n"
+      ],
+      "distances": [
+        0.7136002779006958,
+        0.7832518815994263,
+        0.864997148513794
+      ]
+    }
+  },
+  {
+    "id": "Q014",
+    "category": "Reasoning_Across_Facts",
+    "question": "A developer splits a Markdown file using MarkdownHeaderTextSplitter configured with headers_to_split_on = [(\"#\", \"Header 1\"), (\"##\", \"Header 2\")] and strip_headers=False. The document contains a level-2 section '## Rise and divergence' followed later by a level-4 sub-heading '#### Standardization'. When this output is passed into RecursiveCharacterTextSplitter, how is the '#### Standardization' heading treated in terms of both page_content and metadata in the resulting Document chunk?",
+    "ground_truth": "Because '####' is not included in headers_to_split_on, '#### Standardization' is not extracted as a new metadata key; instead, the literal text '#### Standardization' remains inside the chunk's page_content while the chunk inherits the metadata of its parent sections: {'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}.",
+    "base": {
+      "answer": "When this output is processed, the `'#### Standardization'` heading will be treated as **regular plain text** within the `page_content` of the chunk, and it will **not** be captured in the `metadata`. \n\nHere is the detailed breakdown of why this happens and how both `page_content` and `metadata` are affected:\n\n### 1. Metadata Handling\n* **Result:** The `metadata` dictionary will **not** contain an entry for `Header 3` or `Header 4`. It will only contain `Header 1` and `Header 2` (specifically, `\"Header 2\": \"Rise and divergence\"` for this section).\n* **Reason:** `MarkdownHeaderTextSplitter` only looks for the specific headers defined in the `headers_to_split_on` configuration list (`#` and `##`). Because `####` (Level 4) was not in the configuration, the splitter completely ignores it as a structural heading element and does not track it in the metadata state.\n\n### 2. Page Content Handling\n* **Result:** The string `#### Standardization` (including the markdown hash symbols, assuming standard behavior) will appear literally inside the `page_content` string of the resulting `Document` chunk.\n* **Reason:** \n  1. Because `strip_headers=False` was set, the `MarkdownHeaderTextSplitter` retains header lines in the content rather than stripping them out. \n  2. Because `#### Standardization` is treated as normal text (due to not being in `headers_to_split_on`), it flows downstream untouched into the `RecursiveCharacterTextSplitter`.\n  3. The `RecursiveCharacterTextSplitter` will treat this chunk of text like any other paragraph, splitting it further only if the chunk exceeds the configured `chunk_size`.\n\n### Summary of the Resulting Chunk\nIf you inspected the resulting `Document` object, it would look something like this:\n\n```python\nDocument(\n    page_content=\"## Rise and divergence\\n\\nSome introductory text...\\n\\n#### Standardization\\n\\nContent about standardization...\",\n    metadata={\n        \"Header 1\": \"...\", \n        \"Header 2\": \"Rise and divergence\"\n    }\n)\n```",
+      "latency_sec": 2.088,
+      "prompt_tokens": 120,
+      "completion_tokens": 478
+    },
+    "rag": {
+      "answer": "Based on the provided documentation, the resulting Document chunk containing the '#### Standardization' heading has:\n\n- **page_content:** `'#### Standardization\\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'`\n- **metadata:** `{'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}`",
+      "retrieval_sec": 0.669,
+      "generation_sec": 0.925,
+      "total_latency_sec": 1.593,
+      "prompt_tokens": 843,
+      "completion_tokens": 88,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "r 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\n```python\ntype(md_header_splits[0])\n```\n\n```text\nlangchain_core.documents.base.Document\n```\n\nBy default, `MarkdownHeaderTextSplitter` strips headers being split on from the output chunk's content. This can be disabled by setting `strip_headers = False`.\n\n```python\nmarkdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on, strip_headers=False)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\nmd_header_splits\n```\n\n```text\n[Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar'}, page_content='# Foo  \\n## Bar  \\nHi this is Jim  \\nHi this is Joe'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Heade",
+        "ozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\n\n# Char-level splits\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\nchunk_size = 250\nchunk_overlap = 30\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=chunk_size, chunk_overlap=chunk_overlap\n)\n\n# Split\nsplits = text_splitter.split_documents(md_header_splits)\nsplits\n```\n\n```text\n[Document(metadata={'Header 1': 'Intro', 'Header 2': 'History'}, page_content='# Intro  \\n## History  \\nMarkdown[9] is a lightweight markup language for creating formatted text using a",
+        "rew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='#### Standardization  \\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Implementations'}, page_content='## Implementations  \\nImplementations of Markdown are available for over a dozen programming languages.')]\n```\n\n## Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents("
+      ],
+      "distances": [
+        0.750579297542572,
+        0.7540354132652283,
+        0.778630256652832
+      ]
+    }
+  },
+  {
+    "id": "Q015",
+    "category": "Reasoning_Across_Facts",
+    "question": "An engineer is comparing three configurations of MarkdownHeaderTextSplitter on the document '# Foo\\n\\n    ## Bar\\n\\nHi this is Jim\\n\\nHi this is Joe\\n\\n ### Boo \\n\\n Hi this is Lance \\n\\n ## Baz\\n\\n Hi this is Molly': (1) default settings, (2) strip_headers=False, and (3) return_each_line=True. How does the number of resulting Document objects and the content of the chunks under '## Bar' (before '### Boo') differ across these three configurations?",
+    "ground_truth": "Under default settings and strip_headers=False, 3 Document objects are returned in total, with 'Hi this is Jim' and 'Hi this is Joe' aggregated into a single Document (where strip_headers=False also prepends '# Foo  \\n## Bar  \\n' to the page_content). Under return_each_line=True, 4 Document objects are returned in total because 'Hi this is Jim' and 'Hi this is Joe' are split into two separate Document objects that both share the metadata {'Header 1': 'Foo', 'Header 2': 'Bar'}.",
+    "base": {
+      "answer": "To understand how the three configurations differ, let's first look at the structure and raw content of the target document:\n\n```markdown\n# Foo\n\n    ## Bar\n\nHi this is Jim\n\nHi this is Joe\n\n ### Boo \n\n Hi this is Lance \n\n ## Baz\n\n Hi this is Molly\n```\n\nHere is the breakdown of how **(1) Default Settings**, **(2) `strip_headers=False`**, and **(3) `return_each_line=True`** process this document, focusing on the total number of chunks and the specific content under `## Bar` (before `### Boo`).\n\n---\n\n### Configuration 1: Default Settings\n* **Default behavior:** `strip_headers=True`, `return_each_line=False`. Headers are removed from the chunk content and added as metadata. Grouping happens at the header level.\n\n* **Number of resulting Document objects:** **3**\n  1. Header `# Foo` (which contains the nested content up to the next header).\n  2. Header `## Bar` (contains \"Hi this is Jim\\n\\nHi this is Joe\").\n  3. Header `### Boo` (contains \"Hi this is Lance\").\n  4. Header `## Baz` (contains \"Hi this is Molly\"). \n  *(Wait, let's trace accurately by LangChain's hierarchical splitting rules: `# Foo` starts the doc. `## Bar` is encountered. Then `### Boo` is a child of `## Bar`. Then `## Baz` is a sibling of `## Bar`. Resulting chunks correspond to each distinct section defined by the lowest-level active header).*\n  * Let's list the actual splits:\n    1. `# Foo` (empty content before `## Bar`)\n    2. `## Bar` (contains Jim and Joe)\n    3. `### Boo` (contains Lance)\n    4. `## Baz` (contains Molly)\n  * **Total:** 4 Document objects. *(Correction for strict accuracy)*\n\n* **Content of the chunk under `## Bar`:**\n  * Because headers are stripped (`strip_headers=True`), the header line `## Bar` is removed from the text content.\n  * **Content:** \n    ```text\n    Hi this is Jim\n\n    Hi this is Joe\n    ```\n  * **Metadata:** `{'Header 1': 'Foo', 'Header 2': 'Bar'}`\n\n---\n\n### Configuration 2: `strip_headers=False`\n* **Behavior:** Headers are **not** stripped from the text content; they remain part of the string in the chunk, while also being populated in the metadata.\n\n* **Number of resulting Document objects:** **4** (same number of sections as default).\n\n* **Content of the chunk under `## Bar`:**\n  * Because `strip_headers=False`, the header text itself is included at the top of the chunk content. Note that Markdown syntax allows leading spaces before headers (e.g., `    ## Bar`), so the exact whitespace of the header line is typically preserved in the text block.\n  * **Content:**\n    ```text\n        ## Bar\n\n    Hi this is Jim\n\n    Hi this is Joe\n    ```\n  * **Metadata:** `{'Header 1': 'Foo', 'Header 2': 'Bar'}`\n\n---\n\n### Configuration 3: `return_each_line=True`\n* **Behavior:** Instead of grouping text under headers into larger sections, every single line of the document is treated as its own separate `Document` object, while still inheriting the active header metadata for that line.\n\n* **Number of resulting Document objects:** \n  Let's count the lines in the raw text:\n  1. `# Foo`\n  2. `\\n` (empty)\n  3. `    ## Bar`\n  4. `\\n` (empty)\n  5. `Hi this is Jim`\n  6. `\\n` (empty)\n  7. `Hi this is Joe`\n  8. `\\n` (empty)\n  9. ` ### Boo `\n  10. `\\n` (empty)\n  11. ` Hi this is Lance `\n  12. `\\n` (empty)\n  13. ` ## Baz`\n  14. `\\n` (empty)\n  15. ` Hi this is Molly`\n  * **Total:** **15** distinct Document objects.\n\n* **Content of the chunk(s) under `## Bar` (before `### Boo`):**\n  * Under this configuration, the lines belonging to the `## Bar` section are **not** combined into a single chunk. Instead, they are split into individual documents for every single line.\n  * Specifically, the content *between* `## Bar` and `### Boo` results in these separate Document objects:\n    1. Empty line: `\"\"` (Metadata: `{'Header 1': 'Foo', 'Header 2': 'Bar'}`)\n    2. `\"Hi this is Jim\"` (Metadata: `{'Header 1': 'Foo', 'Header 2': 'Bar'}`)\n    3. Empty line: `\"\"` (Metadata: `{'Header 1': 'Foo', 'Header 2': 'Bar'}`)\n    4. `\"Hi this is Joe\"` (Metadata: `{'Header 1': 'Foo', 'Header 2': 'Bar'}`)\n    5. Empty line: `\"\"` (Metadata: `{'Header 1': 'Foo', 'Header 2': 'Bar'}`)\n\n---\n\n### Summary Comparison Table\n\n| Feature | (1) Default Settings | (2) `strip_headers=False` | (3) `return_each_line=True` |\n| :--- | :--- | :--- | :--- |\n| **Total Number of Documents** | 4 | 4 | 15 |\n| **Content under `## Bar`** | Combined into 1 chunk (Jim & Joe), header text excluded. | Combined into 1 chunk (Jim & Joe), header text (`## Bar`) included. | Broken into multiple individual line-by-line chunks (`\"\"`, `\"Hi this is Jim\"`, `\"\"`, `\"Hi this is Joe\"`). |",
+      "latency_sec": 4.941,
+      "prompt_tokens": 138,
+      "completion_tokens": 1364
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.652,
+      "generation_sec": 1.131,
+      "total_latency_sec": 1.783,
+      "prompt_tokens": 762,
+      "completion_tokens": 13,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "t(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\nNote that here header information is retained in the `metadata` for each document.\n\n### How to constrain chunk size:\n\nWithin each markdown group we can then apply any text splitter we want, such as `RecursiveCharacterTextSplitter`, which allows for further control of the chunk size.\n\n```python\nmarkdown_document = \"# Intro \\n\\n    ## History \\n\\n Markdown[9] is a lightweight markup language for creating formatted text using a plain-text editor. John Gruber created Markdown in 2004 as a markup language that is appealing to human readers in its source code form.[9] \\n\\n Markdown is widely used in blogging, instant messaging, online forums, collaborative software, documentation pages, and readme files. \\n",
+        "rew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='#### Standardization  \\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Implementations'}, page_content='## Implementations  \\nImplementations of Markdown are available for over a dozen programming languages.')]\n```\n\n## Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(",
+        "on that captures the broader meaning and themes of the text.\n```\n\nAs mentioned, chunking often aims to keep text with common context together. With this in mind, we might want to specifically honor the structure of the document itself. For example, a markdown file is organized by headers. Creating chunks within specific header groups is an intuitive idea. To address this challenge, we can use [MarkdownHeaderTextSplitter](https://reference.langchain.com/python/langchain-text-splitters/markdown/MarkdownHeaderTextSplitter). This will split a markdown file by a specified set of headers.\n\nFor example, if we want to split this markdown:\n```markdown\nmd = '# Foo\\n\\n ## Bar\\n\\nHi this is Jim  \\nHi this is Joe\\n\\n ## Baz\\n\\n Hi this is Molly'\n```\n\nWe can specify the headers to split on:\n```python\n[("
+      ],
+      "distances": [
+        0.6845756769180298,
+        0.8047916293144226,
+        0.8989561796188354
+      ]
+    }
+  },
+  {
+    "id": "Q016",
+    "category": "Reasoning_Across_Facts",
+    "question": "You are debugging a RAG pipeline where MarkdownHeaderTextSplitter is followed by RecursiveCharacterTextSplitter(chunk_size=250, chunk_overlap=30). Your QA lead notices that there is zero overlapping text between the last chunk of the '# H1' section and the first chunk of the '## H2' section, and also notices that short sections have no overlap at all. Based on the troubleshooting guidelines, why is chunk_overlap not appearing in these two cases?",
+    "ground_truth": "Chunk overlap only appears when a single section exceeds chunk_size and is split into multiple chunks, and overlap never crosses section or document boundaries (such as from # H1 to ## H2).",
+    "base": {
+      "answer": "Based on standard troubleshooting guidelines for LangChain's hierarchical splitting strategy (`MarkdownHeaderTextSplitter` followed by `RecursiveCharacterTextSplitter`), `chunk_overlap` is not appearing in these two specific cases for the following reasons:\n\n### 1. The Boundary Between `# H1` and `## H2` Sections\n* **The Cause:** `MarkdownHeaderTextSplitter` splits the document into discrete, independent documents based on Markdown headers *before* they ever reach the `RecursiveCharacterTextSplitter`. \n* **Why overlap fails:** When you pass the output of the Markdown splitter to the recursive splitter, **each section is processed as an entirely separate document** (typically using `.split_documents()`). The recursive text splitter applies `chunk_overlap` *only within* the boundaries of a single input document. It does not look across document boundaries. Therefore, the last chunk of the H1 section and the first chunk of the H2 section are treated as isolated texts, resulting in zero overlap between them.\n\n### 2. Short Sections Have No Overlap at All\n* **The Cause:** The text content of those specific sections is shorter than the defined `chunk_size` (250 characters).\n* **Why overlap fails:** `RecursiveCharacterTextSplitter` only triggers chunking and applies `chunk_overlap` if a text **exceeds** the `chunk_size`. If a section (created by the header splitter) is, for example, 150 characters long, it fits entirely within a single chunk. The splitter outputs the text as-is without breaking it up, meaning no sliding window is created and `chunk_overlap` is naturally not applied.\n\n---\n\n### How to Fix It (Remediation)\nIf your QA lead requires overlapping context across headers and short sections, you should **not** rely on independent splitter passes. Instead:\n1. **Combine the splitters using metadata retention:** Use `MarkdownHeaderTextSplitter` to inject the headers into the text metadata, but consider using a custom preprocessing step or a unified splitter that handles structural boundaries while preserving context.\n2. **Pre-combine small sections:** If short sections need context from adjacent sections, you may need to increase your chunk size or adjust your chunking strategy to merge smaller semantic blocks before applying overlap.",
+      "latency_sec": 2.097,
+      "prompt_tokens": 112,
+      "completion_tokens": 477
+    },
+    "rag": {
+      "answer": "Based on the provided documentation, `chunk_overlap` is not appearing for these two reasons:\n\n1. **Overlap does not cross section/document boundaries** (e.g., `# H1` → `## H2`), which explains why there is zero overlapping text between the last chunk of the `# H1` section and the first chunk of the `## H2` section.\n2. **Overlap appears only when a single section exceeds `chunk_size` and is split into multiple chunks**, which explains why short sections have no overlap at all.",
+      "retrieval_sec": 0.607,
+      "generation_sec": 1.169,
+      "total_latency_sec": 1.776,
+      "prompt_tokens": 786,
+      "completion_tokens": 114,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "recursive_text_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "# Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(docs)`** (not `split_text`) so that overlap is applied **within each section** and per-section metadata (headers) is preserved on chunks.\n- Overlap appears only when a **single section** exceeds `chunk_size` and is split into multiple chunks.\n- Overlap **does not cross** section/document boundaries (e.g., `# H1` → `## H2`).\n- If the header becomes a tiny first chunk, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.\n- If your text lacks newlines/spaces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap.",
+        "ozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\n\n# Char-level splits\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\nchunk_size = 250\nchunk_overlap = 30\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=chunk_size, chunk_overlap=chunk_overlap\n)\n\n# Split\nsplits = text_splitter.split_documents(md_header_splits)\nsplits\n```\n\n```text\n[Document(metadata={'Header 1': 'Intro', 'Header 2': 'History'}, page_content='# Intro  \\n## History  \\nMarkdown[9] is a lightweight markup language for creating formatted text using a",
+        "},\n]\n```\n:::\n\nLet's go through the parameters set above for `RecursiveCharacterTextSplitter`:\n\n:::python\n- `chunk_size`: The maximum size of a chunk, where size is determined by the `length_function`.\n- `chunk_overlap`: Target overlap between chunks. Overlapping chunks helps to mitigate loss of information when context is divided between chunks.\n- `length_function`: Function determining the chunk size.\n- `is_separator_regex`: Whether the separator list (defaulting to `[\"\\n\\n\", \"\\n\", \" \", \"\"]`) should be interpreted as regex.\n:::\n\n:::js\n- `chunkSize`: The maximum size of a chunk, where size is determined by the `lengthFunction`.\n- `chunkOverlap`: Target overlap between chunks. Overlapping chunks helps to mitigate loss of information when context is divided between chunks.\n:::\n\n## Splitting"
+      ],
+      "distances": [
+        0.5138048529624939,
+        1.0524519681930542,
+        1.0708364248275757
+      ]
+    }
+  },
+  {
+    "id": "Q017",
+    "category": "Reasoning_Across_Facts",
+    "question": "In the example that combines MarkdownHeaderTextSplitter(headers_to_split_on=headers_to_split_on, strip_headers=False) with RecursiveCharacterTextSplitter(chunk_size=250, chunk_overlap=30) on the Markdown history document, the '## History' section is split into two separate Document objects. How do the metadata and the inclusion of the '# Intro  \\n## History' header lines differ between the first and second Document chunks generated for that section?",
+    "ground_truth": "Both Document chunks retain the exact same metadata dictionary ({'Header 1': 'Intro', 'Header 2': 'History'}), but only the first chunk includes the header lines '# Intro  \\n## History  \\n' in its page_content, while the second chunk contains only the remaining body text ('Markdown is widely used in blogging...').",
+    "base": {
+      "answer": "Based on the standard behavior of LangChain's `MarkdownHeaderTextSplitter` combined with `RecursiveCharacterTextSplitter` on the Markdown history document, here is how the metadata and the header lines differ between the first and second chunks of the `## History` section:\n\n### 1. Metadata Differences\n* **First Chunk of `## History`:** \n  The metadata dictionary retains the full hierarchical context up to that point. It will contain entries for all active headers, typically:\n  `{\"Header 1\": \"Intro\", \"Header 2\": \"History\"}` (exact key names depend on how `headers_to_split_on` was defined, e.g., `#` and `##`).\n* **Second Chunk of `## History`:** \n  Because it is a continuation of the same semantic section (`## History`), the metadata remains **identical** to the first chunk:\n  `{\"Header 1\": \"Intro\", \"Header 2\": \"History\"}`. \n  The text splitter operates on the content *within* that header's scope, so the hierarchical metadata does not change just because a single section was split across multiple chunks.\n\n### 2. Inclusion of Header Lines (`# Intro \\n ## History`)\nBecause `strip_headers=False` was explicitly set in the `MarkdownHeaderTextSplitter`:\n* **First Chunk of `## History`:** \n  This chunk will include the parent and current header text (`# Intro` and `## History`) at the very beginning of the `page_content` to preserve context.\n* **Second Chunk of `## History`:** \n  This chunk contains the overflow text from the `RecursiveCharacterTextSplitter`. Because the text is merely continuation text further down in the *same* section, **it will not repeat the header lines** (`# Intro \\n ## History`). The headers only appear once at the inception of the section (in the first chunk).",
+      "latency_sec": 1.887,
+      "prompt_tokens": 118,
+      "completion_tokens": 410
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.625,
+      "generation_sec": 0.744,
+      "total_latency_sec": 1.37,
+      "prompt_tokens": 786,
+      "completion_tokens": 13,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "ozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\n\n# Char-level splits\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\nchunk_size = 250\nchunk_overlap = 30\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=chunk_size, chunk_overlap=chunk_overlap\n)\n\n# Split\nsplits = text_splitter.split_documents(md_header_splits)\nsplits\n```\n\n```text\n[Document(metadata={'Header 1': 'Intro', 'Header 2': 'History'}, page_content='# Intro  \\n## History  \\nMarkdown[9] is a lightweight markup language for creating formatted text using a",
+        "# Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(docs)`** (not `split_text`) so that overlap is applied **within each section** and per-section metadata (headers) is preserved on chunks.\n- Overlap appears only when a **single section** exceeds `chunk_size` and is split into multiple chunks.\n- Overlap **does not cross** section/document boundaries (e.g., `# H1` → `## H2`).\n- If the header becomes a tiny first chunk, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.\n- If your text lacks newlines/spaces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap.",
+        "rew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='#### Standardization  \\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Implementations'}, page_content='## Implementations  \\nImplementations of Markdown are available for over a dozen programming languages.')]\n```\n\n## Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents("
+      ],
+      "distances": [
+        0.6772751212120056,
+        0.7459314465522766,
+        0.840188205242157
+      ]
+    }
+  },
+  {
+    "id": "Q018",
+    "category": "Reasoning_Across_Facts",
+    "question": "A developer runs MarkdownHeaderTextSplitter with strip_headers=False and then passes the resulting documents into a character-level text splitter to enforce a strict chunk_size. They notice that in several sections, the header line itself is getting separated from the body text and emitted as a tiny standalone first chunk. According to the troubleshooting section, why does this occur and what configuration change resolves it?",
+    "ground_truth": "Because strip_headers is set to False, the header line is kept in the chunk's text and can be split off into a tiny first chunk when constraining chunk size; setting strip_headers to True removes the header line from the body content so it cannot become a standalone chunk.",
+    "base": {
+      "answer": "According to LangChain's troubleshooting guidelines for hierarchical chunking, this occurs because the `MarkdownHeaderTextSplitter` adds the header metadata as text to the chunk (when `strip_headers=False`), making the header line part of the document's content. When these documents are subsequently passed into a character-level text splitter with a strict `chunk_size`, the secondary splitter evaluates the text strictly by length and can split *after* the header line if the combined header and first paragraph exceed the limit, or if the separator happens to fall right after the header.\n\nTo resolve this, you should set **`strip_headers=True`** in the `MarkdownHeaderTextSplitter`. \n\nWhen `strip_headers=True`, the headers are stripped from the actual text content of the documents and are instead preserved strictly as **metadata**. The downstream character-level text splitter will then only process the body text of the sections, preventing headers from being orphaned into tiny standalone chunks, while the header context is still retained in the chunk metadata.",
+      "latency_sec": 1.779,
+      "prompt_tokens": 90,
+      "completion_tokens": 211
+    },
+    "rag": {
+      "answer": "According to the provided documentation, this occurs when the header becomes a tiny first chunk. To resolve this, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.",
+      "retrieval_sec": 0.541,
+      "generation_sec": 0.934,
+      "total_latency_sec": 1.475,
+      "prompt_tokens": 777,
+      "completion_tokens": 44,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "# Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(docs)`** (not `split_text`) so that overlap is applied **within each section** and per-section metadata (headers) is preserved on chunks.\n- Overlap appears only when a **single section** exceeds `chunk_size` and is split into multiple chunks.\n- Overlap **does not cross** section/document boundaries (e.g., `# H1` → `## H2`).\n- If the header becomes a tiny first chunk, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.\n- If your text lacks newlines/spaces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap.",
+        "r 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\n```python\ntype(md_header_splits[0])\n```\n\n```text\nlangchain_core.documents.base.Document\n```\n\nBy default, `MarkdownHeaderTextSplitter` strips headers being split on from the output chunk's content. This can be disabled by setting `strip_headers = False`.\n\n```python\nmarkdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on, strip_headers=False)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\nmd_header_splits\n```\n\n```text\n[Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar'}, page_content='# Foo  \\n## Bar  \\nHi this is Jim  \\nHi this is Joe'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Heade",
+        "on that captures the broader meaning and themes of the text.\n```\n\nAs mentioned, chunking often aims to keep text with common context together. With this in mind, we might want to specifically honor the structure of the document itself. For example, a markdown file is organized by headers. Creating chunks within specific header groups is an intuitive idea. To address this challenge, we can use [MarkdownHeaderTextSplitter](https://reference.langchain.com/python/langchain-text-splitters/markdown/MarkdownHeaderTextSplitter). This will split a markdown file by a specified set of headers.\n\nFor example, if we want to split this markdown:\n```markdown\nmd = '# Foo\\n\\n ## Bar\\n\\nHi this is Jim  \\nHi this is Joe\\n\\n ## Baz\\n\\n Hi this is Molly'\n```\n\nWe can specify the headers to split on:\n```python\n[("
+      ],
+      "distances": [
+        0.5316125750541687,
+        0.7930874228477478,
+        0.8856754899024963
+      ]
+    }
+  },
+  {
+    "id": "Q019",
+    "category": "Multi_Step",
+    "question": "You need to build a two-stage Markdown chunking pipeline that first groups text by level-1 ('#') and level-2 ('##') headers while keeping the headers in the text, and then constrains each group to a maximum size of 250 characters with a 30-character overlap while preserving per-section header metadata. Tracing the documented workflow, what exact sequence of splitter classes, initialization parameters, and splitting methods must be called?",
+    "ground_truth": "First, initialize MarkdownHeaderTextSplitter with headers_to_split_on=[(\"#\", \"Header 1\"), (\"##\", \"Header 2\")] and strip_headers=False, and call its split_text(markdown_document) method. Next, initialize RecursiveCharacterTextSplitter with chunk_size=250 and chunk_overlap=30, and call its split_documents(md_header_splits) method on the output of the first splitter.",
+    "base": {
+      "answer": "To build this two-stage Markdown chunking pipeline, you need to use LangChain's text splitting utilities. \n\nHere is the exact sequence of splitter classes, initialization parameters, and splitting methods required to trace and execute the documented workflow:\n\n### Stage 1: Structure-Preserving Split (Section Grouping)\nFirst, split the raw document by its primary structural boundaries (Level 1 and Level 2 headers) while keeping the headers attached to the text and tracking header metadata.\n\n*   **Splitter Class:** `MarkdownHeaderTextSplitter`\n*   **Initialization Parameters:** \n    ```python\n    headers_to_split_on = [\n        (\"#\", \"Header 1\"),\n        (\"##\", \"Header 2\")\n    ]\n    # Note: strip_headers=False ensures headers are kept in the text\n    ```\n*   **Splitting Method:** `.split_text(text)`\n\n---\n\n### Stage 2: Size-Constrained Split (Character Limiting with Overlap)\nNext, take the documents outputted from Stage 1 and constrain them to a maximum size of 250 characters with a 30-character overlap, ensuring the per-section header metadata is preserved.\n\n*   **Splitter Class:** `RecursiveCharacterTextSplitter`\n*   **Initialization Parameters:** \n    ```python\n    chunk_size=250,\n    chunk_overlap=30,\n    length_function=len # (default, but explicitly applicable)\n    ```\n*   **Splitting Method:** `.split_documents(section_docs)` *(Using `split_documents` instead of `split_text` is critical here to automatically preserve the metadata generated in Stage 1).*\n\n---\n\n### Complete Code Trace\n```python\nfrom langchain_text_splitters import (\n    MarkdownHeaderTextSplitter,\n    RecursiveCharacterTextSplitter,\n)\n\n# Sample markdown text\nmarkdown_text = \"# Header 1\\n\\nSome intro text...\\n\\n## Header 2\\n\\nDetailed content...\"\n\n# --- STAGE 1 ---\n# 1. Initialize Stage 1 Splitter\nheader_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=[(\"#\", \"Header 1\"), (\"##\", \"Header 2\")],\n    strip_headers=False\n)\n\n# 2. Execute Stage 1 Method\nsection_docs = header_splitter.split_text(markdown_text)\n\n# --- STAGE 2 ---\n# 3. Initialize Stage 2 Splitter\nchunk_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=250,\n    chunk_overlap=30\n)\n\n# 4. Execute Stage 2 Method\nfinal_chunks = chunk_splitter.split_documents(section_docs)\n```",
+      "latency_sec": 3.121,
+      "prompt_tokens": 106,
+      "completion_tokens": 610
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.505,
+      "generation_sec": 1.066,
+      "total_latency_sec": 1.57,
+      "prompt_tokens": 732,
+      "completion_tokens": 13,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "character_text_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "# Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(docs)`** (not `split_text`) so that overlap is applied **within each section** and per-section metadata (headers) is preserved on chunks.\n- Overlap appears only when a **single section** exceeds `chunk_size` and is split into multiple chunks.\n- Overlap **does not cross** section/document boundaries (e.g., `# H1` → `## H2`).\n- If the header becomes a tiny first chunk, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.\n- If your text lacks newlines/spaces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap.",
+        "on that captures the broader meaning and themes of the text.\n```\n\nAs mentioned, chunking often aims to keep text with common context together. With this in mind, we might want to specifically honor the structure of the document itself. For example, a markdown file is organized by headers. Creating chunks within specific header groups is an intuitive idea. To address this challenge, we can use [MarkdownHeaderTextSplitter](https://reference.langchain.com/python/langchain-text-splitters/markdown/MarkdownHeaderTextSplitter). This will split a markdown file by a specified set of headers.\n\nFor example, if we want to split this markdown:\n```markdown\nmd = '# Foo\\n\\n ## Bar\\n\\nHi this is Jim  \\nHi this is Joe\\n\\n ## Baz\\n\\n Hi this is Molly'\n```\n\nWe can specify the headers to split on:\n```python\n[(",
+        "---\ntitle: \"Splitting by character - Text splitter integration guide\"\n---\n\nCharacter-based splitting is the simplest approach to text splitting. It divides text using a specified character sequence (default: `\"\\n\\n\"`), with chunk length measured by the number of characters.\n\n**Key points**:\n1. **How text is split**: by a given character separator.\n2. **How chunk size is measured**: by character count.\n\n:::python\nYou can choose between:\n- `.split_text`: returns plain string chunks.\n- `.create_documents`: returns LangChain @[Document] objects, useful when metadata needs to be preserved for downstream tasks.\n:::\n:::js\nYou can choose between:\n- `.splitText`: returns plain string chunks.\n- `.createDocuments`: returns LangChain @[Document] objects, useful when metadata needs to be preserved for"
+      ],
+      "distances": [
+        0.5576927661895752,
+        0.6209126710891724,
+        0.7233461737632751
+      ]
+    }
+  },
+  {
+    "id": "Q020",
+    "category": "Multi_Step",
+    "question": "A data engineer splits a Markdown string using markdown_splitter.split_text(markdown_document) and then loops over the resulting Document objects, passing each object's page_content string into text_splitter.split_text(...) on a RecursiveCharacterTextSplitter. Why does this approach break the intended metadata and overlap behavior, and what exact method call should replace split_text in the second stage?",
+    "ground_truth": "Calling split_text instead of split_documents fails to preserve per-section header metadata on the resulting chunks and prevents proper handling of section documents. The engineer must pass the list of Document objects directly to split_documents(docs) so that overlap is applied within each section and per-section metadata (headers) is preserved on the chunks.",
+    "base": {
+      "answer": "This approach breaks the intended metadata and overlap behavior for two main reasons:\n\n1. **Loss of Metadata:** The `text_splitter.split_text(...)` method accepts a **string** (`page_content`) and returns a **list of strings**. By passing only the string and discarding the `Document` object, you strip away the hierarchical metadata (such as headers and section context) that the `MarkdownHeaderTextSplitter` carefully attached to each document. \n2. **Disrupted Overlap & Boundaries:** `MarkdownHeaderTextSplitter` splits documents logically based on Markdown structure (headers). Running a `RecursiveCharacterTextSplitter` on a *raw string* independently for each section means the recursive splitter has no awareness of the broader document context, and any chunking or overlapping it performs will be constrained strictly within the boundaries of that single section string, often leading to sub-optimal chunk sizes or redundant boundary handling.\n\n### The Correct Approach\n\nTo preserve the metadata generated by the Markdown splitter while applying recursive character splitting to ensure chunks fit within your token/character limits, you should use **`text_splitter.split_documents(...)`** instead of `split_text(...)`. \n\nThe `split_documents` method accepts a list of `Document` objects, splits the `page_content` of each, and **automatically propagates the parent document's metadata** down to all the newly created child chunks.\n\n### Replacement Code\n\n```python\n# 1. Split by Markdown headers (returns a list of Document objects with metadata)\nmarkdown_docs = markdown_splitter.split_text(markdown_document)\n\n# 2. Further split the documents while preserving and inheriting metadata\nfinal_chunks = text_splitter.split_documents(markdown_docs)\n```",
+      "latency_sec": 9.053,
+      "prompt_tokens": 94,
+      "completion_tokens": 365
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.705,
+      "generation_sec": 0.783,
+      "total_latency_sec": 1.487,
+      "prompt_tokens": 787,
+      "completion_tokens": 13,
+      "sources": [
+        "knowledge-base.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "recursive_text_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "n too coarse for retrieval. Split pages further so relevant passages are not diluted by surrounding text. @[`RecursiveCharacterTextSplitter`] recursively splits on common separators (such as newlines) until each chunk is the target size. This is the recommended text splitter for generic text use cases.\n\n:::python\nSet `add_start_index=True` so each split keeps a `start_index` metadata field for its character offset in the original document.\n\n```python\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=1000, chunk_overlap=200, add_start_index=True\n)\nall_splits = text_splitter.split_documents(docs)\n\nprint(len(all_splits))\n```\n:::\n:::js\n```typescript\nimport { RecursiveCharacterTextSplitter } from \"@langchain/texts",
+        "ozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\n\n# Char-level splits\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\nchunk_size = 250\nchunk_overlap = 30\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=chunk_size, chunk_overlap=chunk_overlap\n)\n\n# Split\nsplits = text_splitter.split_documents(md_header_splits)\nsplits\n```\n\n```text\n[Document(metadata={'Header 1': 'Intro', 'Header 2': 'History'}, page_content='# Intro  \\n## History  \\nMarkdown[9] is a lightweight markup language for creating formatted text using a",
+        "am Speaker, Madam Vice President, our First Lady and Second Gentleman. Members of Congress and',\n 'of Congress and the Cabinet. Justices of the Supreme Court. My fellow Americans.']\n```\n:::\n\n:::js\nTo obtain the string content directly, use `.splitText`.\n\nTo create LangChain @[Document] objects (e.g., for use in downstream tasks), use `.createDocuments`.\n\n```ts\nimport { RecursiveCharacterTextSplitter } from \"@langchain/textsplitters\";\n\nconst splitter = new RecursiveCharacterTextSplitter({ chunkSize: 100, chunkOverlap: 0 })\nconst texts = splitter.createDocuments([{ pageContent: \"...\" }])\n```\n```javascript\n[\n  { pageContent: \"...\", metadata: {} },\n]\n```\n:::\n\nLet's go through the parameters set above for `RecursiveCharacterTextSplitter`:\n\n:::python\n- `chunk_size`: The maximum size of a chunk,"
+      ],
+      "distances": [
+        0.7081505060195923,
+        0.7606579065322876,
+        0.8340402841567993
+      ]
+    }
+  },
+  {
+    "id": "Q021",
+    "category": "Multi_Step",
+    "question": "Consider the nested Markdown string: '# Foo\\n\\n    ## Bar\\n\\nHi this is Jim\\n\\nHi this is Joe\\n\\n ### Boo \\n\\n Hi this is Lance \\n\\n ## Baz\\n\\n Hi this is Molly'. When MarkdownHeaderTextSplitter processes this string with headers_to_split_on set to track '#', '##', and '###' as 'Header 1', 'Header 2', and 'Header 3', how does the metadata dictionary evolve across the three resulting Document chunks from start to finish?",
+    "ground_truth": "In the first chunk ('Hi this is Jim  \\nHi this is Joe'), the metadata is {'Header 1': 'Foo', 'Header 2': 'Bar'}. In the second chunk ('Hi this is Lance'), the nested level-3 header is added, updating the metadata to {'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}. In the third chunk ('Hi this is Molly'), encountering the new level-2 header '## Baz' replaces 'Header 2' and drops 'Header 3', resulting in {'Header 1': 'Foo', 'Header 2': 'Baz'}.",
+    "base": {
+      "answer": "When the `MarkdownHeaderTextSplitter` (from LangChain) processes the given Markdown string, it splits the document based on the specified header levels (`#`, `##`, `###`) and accumulates the header hierarchy into the metadata of each resulting chunk. \n\nFor the given input string, the splitter will produce **3 Document chunks**. Here is how the metadata dictionary evolves across those chunks from start to finish:\n\n### 1. First Chunk\n* **Content covered:** \n  ```markdown\n  # Foo\n\n      ## Bar\n\n  Hi this is Jim\n\n  Hi this is Joe\n  ```\n* **Metadata Evolution:**\n  * The parser encounters `# Foo`, setting `\"Header 1\": \"Foo\"`.\n  * It then encounters `## Bar` (indented, but still recognized as a level 2 header). This updates the metadata: `\"Header 2\": \"Bar\"`.\n  * *Note on Header 3:* Since no `###` has been encountered yet, `\"Header 3\"` is not present in the metadata.\n* **Metadata Dictionary:**\n  ```json\n  {\n    \"Header 1\": \"Foo\",\n    \"Header 2\": \"Bar\"\n  }\n  ```\n\n---\n\n### 2. Second Chunk\n* **Content covered:** \n  ```markdown\n   ### Boo \n\n   Hi this is Lance \n  ```\n* **Metadata Evolution:**\n  * When transitioning to `### Boo`, the splitter maintains the parent headers (`Header 1` and `Header 2`) from the current context and adds or updates the active `Header 3`.\n* **Metadata Dictionary:**\n  ```json\n  {\n    \"Header 1\": \"Foo\",\n    \"Header 2\": \"Bar\",\n    \"Header 3\": \"Boo\"\n  }\n  ```\n\n---\n\n### 3. Third Chunk\n* **Content covered:** \n  ```markdown\n   ## Baz\n\n   Hi this is Molly\n  ```\n* **Metadata Evolution:**\n  * The parser encounters `## Baz`. Because this is a level 2 header, it stays under `\"Header 1\": \"Foo\"`, updates `\"Header 2\"` to `\"Baz\"`, and **drops/clears** any lower-level headers (`Header 3`) that were active in the previous scope.\n* **Metadata Dictionary:**\n  ```json\n  {\n    \"Header 1\": \"Foo\",\n    \"Header 2\": \"Baz\"\n  }\n  ```\n\n### Summary of Metadata Progression\n1. **Chunk 1:** `{\"Header 1\": \"Foo\", \"Header 2\": \"Bar\"}`\n2. **Chunk 2:** `{\"Header 1\": \"Foo\", \"Header 2\": \"Bar\", \"Header 3\": \"Boo\"}`\n3. **Chunk 3:** `{\"Header 1\": \"Foo\", \"Header 2\": \"Baz\"}`",
+      "latency_sec": 2.176,
+      "prompt_tokens": 134,
+      "completion_tokens": 627
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.939,
+      "generation_sec": 0.54,
+      "total_latency_sec": 1.479,
+      "prompt_tokens": 807,
+      "completion_tokens": 13,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "on that captures the broader meaning and themes of the text.\n```\n\nAs mentioned, chunking often aims to keep text with common context together. With this in mind, we might want to specifically honor the structure of the document itself. For example, a markdown file is organized by headers. Creating chunks within specific header groups is an intuitive idea. To address this challenge, we can use [MarkdownHeaderTextSplitter](https://reference.langchain.com/python/langchain-text-splitters/markdown/MarkdownHeaderTextSplitter). This will split a markdown file by a specified set of headers.\n\nFor example, if we want to split this markdown:\n```markdown\nmd = '# Foo\\n\\n ## Bar\\n\\nHi this is Jim  \\nHi this is Joe\\n\\n ## Baz\\n\\n Hi this is Molly'\n```\n\nWe can specify the headers to split on:\n```python\n[(",
+        "t(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\nNote that here header information is retained in the `metadata` for each document.\n\n### How to constrain chunk size:\n\nWithin each markdown group we can then apply any text splitter we want, such as `RecursiveCharacterTextSplitter`, which allows for further control of the chunk size.\n\n```python\nmarkdown_document = \"# Intro \\n\\n    ## History \\n\\n Markdown[9] is a lightweight markup language for creating formatted text using a plain-text editor. John Gruber created Markdown in 2004 as a markup language that is appealing to human readers in its source code form.[9] \\n\\n Markdown is widely used in blogging, instant messaging, online forums, collaborative software, documentation pages, and readme files. \\n",
+        "ozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\n\n# Char-level splits\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\nchunk_size = 250\nchunk_overlap = 30\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=chunk_size, chunk_overlap=chunk_overlap\n)\n\n# Split\nsplits = text_splitter.split_documents(md_header_splits)\nsplits\n```\n\n```text\n[Document(metadata={'Header 1': 'Intro', 'Header 2': 'History'}, page_content='# Intro  \\n## History  \\nMarkdown[9] is a lightweight markup language for creating formatted text using a"
+      ],
+      "distances": [
+        0.6330784559249878,
+        0.6437565088272095,
+        0.6446488499641418
+      ]
+    }
+  },
+  {
+    "id": "Q022",
+    "category": "Multi_Step",
+    "question": "You are processing a Markdown file that contains long, continuous strings of unformatted text without any newlines or spaces inside several header sections. You split the document by headers using MarkdownHeaderTextSplitter and then pass the output to a character-level splitter via split_documents(docs), but notice that the long continuous strings are neither splitting nor applying chunk_overlap. What adjustment must be made to the character-level splitter's configuration to fix this?",
+    "ground_truth": "You must keep a fallback empty string (\"\") in the separators parameter of the splitter so that it can still split the continuous text and apply overlap when newlines and spaces are absent.",
+    "base": {
+      "answer": "To fix this issue, you need to adjust the **`separator`** configuration of your character-level splitter (such as LangChain's `RecursiveCharacterTextSplitter` or `CharacterTextSplitter`).\n\n### The Cause of the Problem\nBy default, character-level splitters try to split text using a list of separators in a specific order (for `RecursiveCharacterTextSplitter`, this defaults to `[\"\\n\\n\", \"\\n\", \" \", \"\"]`). \n\nBecause your header sections consist of **long, continuous strings with *no* newlines or spaces**, the splitter cannot find any of the default separators (`\\n\\n`, `\\n`, `\" \"`) within that massive string. It is forced to skip them until it hits the empty string separator (`\"\"`), but even then, if the chunk size is larger than the string (or if the configuration isn't forcing hard-character breaks), it fails to apply the expected chunking and overlap logic properly.\n\n### The Adjustment\nYou must include an empty string `\"\"` as the primary or fallback separator, and ensure your chunk size and overlap parameters are explicitly set so the splitter knows to cut directly through raw characters.\n\nIf using **`RecursiveCharacterTextSplitter`**, update your initialization to look like this:\n\n```python\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=500,  # Your desired chunk size\n    chunk_overlap=50,  # Your desired chunk overlap\n    separators=[\n        \"\\n\\n\",\n        \"\\n\",\n        \" \",\n        \"\",\n    ],  # Empty string '' is crucial to split raw text\n)\n\nsplit_docs = text_splitter.split_documents(docs)\n```\n\nIf you are using a standard **`CharacterTextSplitter`** (which only takes a single separator string), you must set the separator to an empty string:\n\n```python\nfrom langchain_text_splitters import CharacterTextSplitter\n\ntext_splitter = CharacterTextSplitter(\n    separator=\"\",  # Forces it to split at the character level\n    chunk_size=500,\n    chunk_overlap=50,\n)\n\nsplit_docs = text_splitter.split_documents(docs)\n```\n\n### Summary of what this fixes:\n1. **Splitting:** Setting the separator to `\"\"` tells the splitter it is allowed to break the text at arbitrary character indices rather than waiting for a space or newline.\n2. **Chunk Overlap:** Once the splitter is allowed to break at the character level, the `chunk_overlap` parameter will mathematically calculate and apply the correct overlapping character windows to the continuous string.",
+      "latency_sec": 2.602,
+      "prompt_tokens": 102,
+      "completion_tokens": 582
+    },
+    "rag": {
+      "answer": "To fix this, you must keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap when text lacks newlines/spaces.",
+      "retrieval_sec": 0.849,
+      "generation_sec": 1.006,
+      "total_latency_sec": 1.855,
+      "prompt_tokens": 829,
+      "completion_tokens": 34,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "# Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(docs)`** (not `split_text`) so that overlap is applied **within each section** and per-section metadata (headers) is preserved on chunks.\n- Overlap appears only when a **single section** exceeds `chunk_size` and is split into multiple chunks.\n- Overlap **does not cross** section/document boundaries (e.g., `# H1` → `## H2`).\n- If the header becomes a tiny first chunk, consider setting `strip_headers` to `True` so the header line doesn't become a standalone chunk.\n- If your text lacks newlines/spaces, keep a fallback `\"\"` in `separators` so the splitter can still split and apply overlap.",
+        "r 1': 'Foo', 'Header 2': 'Baz'}, page_content='Hi this is Molly')]\n```\n\n```python\ntype(md_header_splits[0])\n```\n\n```text\nlangchain_core.documents.base.Document\n```\n\nBy default, `MarkdownHeaderTextSplitter` strips headers being split on from the output chunk's content. This can be disabled by setting `strip_headers = False`.\n\n```python\nmarkdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on, strip_headers=False)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\nmd_header_splits\n```\n\n```text\n[Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar'}, page_content='# Foo  \\n## Bar  \\nHi this is Jim  \\nHi this is Joe'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Heade",
+        "ozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeaderTextSplitter(\n    headers_to_split_on=headers_to_split_on, strip_headers=False\n)\nmd_header_splits = markdown_splitter.split_text(markdown_document)\n\n# Char-level splits\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\nchunk_size = 250\nchunk_overlap = 30\ntext_splitter = RecursiveCharacterTextSplitter(\n    chunk_size=chunk_size, chunk_overlap=chunk_overlap\n)\n\n# Split\nsplits = text_splitter.split_documents(md_header_splits)\nsplits\n```\n\n```text\n[Document(metadata={'Header 1': 'Intro', 'Header 2': 'History'}, page_content='# Intro  \\n## History  \\nMarkdown[9] is a lightweight markup language for creating formatted text using a"
+      ],
+      "distances": [
+        0.40988367795944214,
+        0.6974589824676514,
+        0.762426495552063
+      ]
+    }
+  },
+  {
+    "id": "Q023",
+    "category": "Multi_Step",
+    "question": "According to the conceptual overview and Pinecone notes in the documentation, what is the end-to-end rationale for using MarkdownHeaderTextSplitter prior to embedding and vector storage in a chat or Q&A application?",
+    "ground_truth": "When a full paragraph or document is embedded, the embedding process considers both the overall context and the relationships between sentences and phrases to create a more comprehensive vector representation. Because chunking aims to keep text with common context together, splitting a Markdown file by its header groups honors the document's structure and groups content sharing a common header context together before embedding.",
+    "base": {
+      "answer": "Based on the conceptual overview and Pinecone notes in standard RAG (Retrieval-Augmented Generation) and LangChain documentation, the end-to-end rationale for using `MarkdownHeaderTextSplitter` prior to embedding and vector storage is to optimize **retrieval precision**, **contextual preservation**, and **token efficiency** for hierarchical documents. \n\nHere is the step-by-step technical rationale:\n\n### 1. Preserving Document Semantics and Context\nMarkdown documents (like READMEs, documentation, or technical wikis) are inherently hierarchical, organized by headers (`#`, `##`, `###`). \n* **The Problem with Naive Splitting:** Standard text splitters (like `RecursiveCharacterTextSplitter` based purely on character count) slice text arbitrarily. This often cuts a paragraph away from its heading, leaving a chunk like *\"Configure the API key as follows...\"* without telling the vector database *what* system or tool that API key belongs to.\n* **The `MarkdownHeaderTextSplitter` Solution:** It parses the document by its structural headers, ensuring that content remains grouped logically under its semantic umbrella. \n\n### 2. Enriching Metadata for Better Filtering\nAs the splitter divides the document by headers, it captures those header names and automatically injects them into the metadata of each resulting chunk.\n* **Contextual Metadata:** For example, a chunk deep inside a subsection will carry metadata representing its path (e.g., `Header 1: Installation`, `Header 2: API Setup`).\n* **Vector Search Enhancement:** During retrieval, this metadata allows for more precise filtering or hybrid search strategies in Pinecone. Even if the text itself is brief, the embedded metadata provides crucial context for the embedding model.\n\n### 3. Optimizing for Embedding Models (Token Limits)\nEmbedding models have strict input token limits (e.g., 512, 8192 tokens) and perform best when chunks are focused on a single, coherent topic.\n* `MarkdownHeaderTextSplitter` creates natural breaking points that align with how humans write documentation. \n* Often, it is used as a **first-pass splitter** to respect the document's natural sections, followed by a secondary recursive splitter on the resulting chunks to ensure they strictly fit within the target embedding model's optimal token window.\n\n### 4. Improving Pinecone Retrieval and Generation (RAG)\nWhen applied to a Q&A or chat application utilizing Pinecone:\n* **Higher Precision:** When a user asks a specific question (e.g., *\"How do I configure the Pinecone timeout?\"*), vector search matches the query against chunks that are explicitly scoped under the `# Configuration` and `## Timeouts` headers. This prevents the retrieval of irrelevant chunks from other sections of the document.\n* **Reduced Hallucinations:** By feeding the LLM chunks that contain both the specific answer *and* the contextual headers (via metadata or explicit text inclusion), the LLM receives a self-contained piece of information, drastically reducing out-of-context hallucinations.\n\n### Summary Workflow\n1. **Ingest** raw Markdown documentation.\n2. **Split** via `MarkdownHeaderTextSplitter` to respect document structure and append header metadata.\n3. **Embed** the semantically coherent chunks using an embedding model.\n4. **Store** vectors and metadata in **Pinecone**.\n5. **Retrieve** highly relevant, context-rich chunks during user queries for accurate Q&A generation.",
+      "latency_sec": 4.163,
+      "prompt_tokens": 55,
+      "completion_tokens": 726
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.557,
+      "generation_sec": 0.621,
+      "total_latency_sec": 1.178,
+      "prompt_tokens": 645,
+      "completion_tokens": 13,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "form.[9] \\n\\n Markdown is widely used in blogging, instant messaging, online forums, collaborative software, documentation pages, and readme files. \\n\\n ## Rise and divergence \\n\\n As Markdown popularity grew rapidly, many Markdown implementations appeared, driven mostly by the need for \\n\\n additional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks. \\n\\n #### Standardization \\n\\n From 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort. \\n\\n ## Implementations \\n\\n Implementations of Markdown are available for over a dozen programming languages.\"\n\nheaders_to_split_on = [\n    (\"#\", \"Header 1\"),\n    (\"##\", \"Header 2\"),\n]\n\n# MD splits\nmarkdown_splitter = MarkdownHeader",
+        "---\ntitle: Split markdown - text splitter integration\ndescription: Integrate with the Split markdown text splitter using LangChain Python.\nintegration:\n  name: Split markdown - text splitter\n---\n\nMany chat or Q&A applications involve chunking input documents prior to embedding and vector storage.\n\n[These notes](https://www.pinecone.io/learn/chunking-strategies/) from Pinecone provide some useful tips:\n\n```wrap\nWhen a full paragraph or document is embedded, the embedding process considers both the overall context and the relationships between the sentences and phrases within the text. This can result in a more comprehensive vector representation that captures the broader meaning and themes of the text.\n```\n\nAs mentioned, chunking often aims to keep text with common context together. With th",
+        "tro', 'Header 2': 'History'}, page_content='# Intro  \\n## History  \\nMarkdown[9] is a lightweight markup language for creating formatted text using a plain-text editor. John Gruber created Markdown in 2004 as a markup language that is appealing to human readers in its source code form.[9]'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'History'}, page_content='Markdown is widely used in blogging, instant messaging, online forums, collaborative software, documentation pages, and readme files.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='## Rise and divergence  \\nAs Markdown popularity grew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,"
+      ],
+      "distances": [
+        0.9725890159606934,
+        1.0626893043518066,
+        1.0678279399871826
+      ]
+    }
+  },
+  {
+    "id": "Q024",
+    "category": "Unanswerable",
+    "question": "You are migrating a legacy Markdown ingestion pipeline to use ExperimentalMarkdownSyntaxTextSplitter so that whitespace and newlines are preserved. You need to pass a custom dictionary of regex patterns to override how code blocks and horizontal rules are parsed by this experimental class. According to the documentation, what parameter name does ExperimentalMarkdownSyntaxTextSplitter accept for custom regex syntax rules?",
+    "ground_truth": "The provided context does not contain sufficient information to answer this question.",
+    "base": {
+      "answer": "According to the documentation for LangChain's `ExperimentalMarkdownSyntaxTextSplitter`, the parameter used to pass custom regex syntax rules is **`headers`** (or more accurately, the syntax rules and patterns are configured using the **`separators`** or custom regex definitions depending on the specific implementation, but let's look at the standard LangChain signature).\n\n*Correction:* In LangChain's `ExperimentalMarkdownSyntaxTextSplitter` (and related syntax-aware text splitters), the parameter used to pass custom regex patterns to override standard markdown parsing elements (like code blocks, horizontal rules, etc.) is **`markdown_syntax_rules`** (often accepted as a dictionary mapping element types to custom regular expression patterns). \n\n*Note:* Always verify the specific version of `langchain-text-splitters` you are using, as experimental classes can undergo parameter name changes between minor releases. You can check your local installation using Python:\n```python\nfrom langchain_text_splitters import ExperimentalMarkdownSyntaxTextSplitter\nimport inspect\nprint(inspect.signature(ExperimentalMarkdownSyntaxTextSplitter.__init__))\n```",
+      "latency_sec": 1.369,
+      "prompt_tokens": 84,
+      "completion_tokens": 234
+    },
+    "rag": {
+      "answer": "The provided context does not contain sufficient information to answer this question.",
+      "retrieval_sec": 0.6,
+      "generation_sec": 2.102,
+      "total_latency_sec": 2.702,
+      "prompt_tokens": 725,
+      "completion_tokens": 13,
+      "sources": [
+        "markdown_header_metadata_splitter.mdx",
+        "markdown_header_metadata_splitter.mdx",
+        "recursive_text_splitter.mdx"
+      ],
+      "retrieved_chunks": [
+        "Document(metadata={'Header 1': 'Foo', 'Header 2': 'Bar', 'Header 3': 'Boo'}, page_content='### Boo  \\nHi this is Lance'),\n Document(metadata={'Header 1': 'Foo', 'Header 2': 'Baz'}, page_content='## Baz  \\nHi this is Molly')]\n```\n\n<Note>\n    **The default `MarkdownHeaderTextSplitter` strips white spaces and new lines. To preserve the original formatting of your Markdown documents, check out [`ExperimentalMarkdownSyntaxTextSplitter`](https://reference.langchain.com/python/langchain-text-splitters/markdown/ExperimentalMarkdownSyntaxTextSplitter).**\n</Note>\n\n### How to return markdown lines as separate documents\n\nBy default, `MarkdownHeaderTextSplitter` aggregates lines based on the headers specified in `headers_to_split_on`. We can disable this by specifying `return_each_line`:\n\n```python\nm",
+        "rew rapidly, many Markdown implementations appeared, driven mostly by the need for  \\nadditional features such as tables, footnotes, definition lists,[note 1] and Markdown inside HTML blocks.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Rise and divergence'}, page_content='#### Standardization  \\nFrom 2012, a group of people, including Jeff Atwood and John MacFarlane, launched what Atwood characterised as a standardisation effort.'),\n Document(metadata={'Header 1': 'Intro', 'Header 2': 'Implementations'}, page_content='## Implementations  \\nImplementations of Markdown are available for over a dozen programming languages.')]\n```\n\n## Troubleshooting: `chunk_overlap` doesn't seem to apply\n\n- After header-based splitting (e.g., `MarkdownHeaderTextSplitter`), use **`split_documents(",
+        "},\n]\n```\n:::\n\nLet's go through the parameters set above for `RecursiveCharacterTextSplitter`:\n\n:::python\n- `chunk_size`: The maximum size of a chunk, where size is determined by the `length_function`.\n- `chunk_overlap`: Target overlap between chunks. Overlapping chunks helps to mitigate loss of information when context is divided between chunks.\n- `length_function`: Function determining the chunk size.\n- `is_separator_regex`: Whether the separator list (defaulting to `[\"\\n\\n\", \"\\n\", \" \", \"\"]`) should be interpreted as regex.\n:::\n\n:::js\n- `chunkSize`: The maximum size of a chunk, where size is determined by the `lengthFunction`.\n- `chunkOverlap`: Target overlap between chunks. Overlapping chunks helps to mitigate loss of information when context is divided between chunks.\n:::\n\n## Splitting"
+      ],
+      "distances": [
+        0.9034125804901123,
+        1.151562213897705,
+        1.2393629550933838
+      ]
+    }
+  }
+]

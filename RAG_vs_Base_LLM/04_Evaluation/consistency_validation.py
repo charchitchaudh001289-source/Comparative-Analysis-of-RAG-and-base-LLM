@@ -10,8 +10,8 @@ from google.genai.errors import ServerError, ClientError
 # CONFIGURATION (Matches evaluation_script2.py)
 # ------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
-INPUT_PATH = BASE_DIR.parent / "02_RAG_Pipeline" / "sg_queryR1.json"
-OUTPUT_PATH = BASE_DIR / "consistency_results_for_sg.json"
+INPUT_PATH = BASE_DIR.parent / "02_RAG_Pipeline" / "raw_results1.json"
+OUTPUT_PATH = BASE_DIR / "consistency_results.json"
 JUDGE_MODEL = "gemini-3.1-flash-lite"
 #TARGET_IDS = ["Q101", "Q104", "Q106", "Q108", "Q113"]  # Representative mix across categories
 TARGET_IDS = None  # Set to None to run all questions, or ["Q101", "Q104", ...] for a subset

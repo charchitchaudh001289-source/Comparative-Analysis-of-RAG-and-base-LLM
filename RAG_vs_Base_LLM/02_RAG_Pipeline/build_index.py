@@ -42,7 +42,7 @@ def build_vector_store():
     if not os.path.exists(KB_DIR):
         raise FileNotFoundError(f"Directory not found: {KB_DIR}")
 
-    files = sorted([f for f in os.listdir(KB_DIR) if f.endswith(".md")])
+    files = sorted([f for f in os.listdir(KB_DIR) if f.lower().endswith((".md", ".mdx"))])
     print(f"Found {len(files)} cleaned documents to index.\n")
 
     all_chunks = []
