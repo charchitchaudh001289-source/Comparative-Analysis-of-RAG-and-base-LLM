@@ -21,10 +21,10 @@ PROJECT_ROOT = BASE_DIR.parent                     # RAG_vs_Base_LLM/
 DB_DIR = str(BASE_DIR / "chroma_db")
 
 # Change the filename when running the complete benchmark.
-DATASET_PATH = PROJECT_ROOT / "03_BenchmarkQuestions" / "Qcontributors" / "final_question.json"
+DATASET_PATH = PROJECT_ROOT / "03_BenchmarkQuestions" / "Qcontributors" / "demoQ.json"
 
 # Output file containing the combined experimental results.
-OUTPUT_PATH = PROJECT_ROOT / "final_queryRun1.json"
+OUTPUT_PATH = PROJECT_ROOT / "demoRun4.json"
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
