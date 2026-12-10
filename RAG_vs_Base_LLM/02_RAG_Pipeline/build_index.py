@@ -28,7 +28,7 @@ def chunk_text(text: str, chunk_size: int = 800, overlap: int = 150) -> list[str
 
 def build_vector_store():
     # 1. Connect to local ChromaDB (persisted on disk)
-    client = chromadb.PersistentClient(path=DB_DIR)
+    client = chromadb.PersistentClient(path=str(DB_DIR))
 
     # Recreate the collection so re-running this script produces a fresh index
     collection_name = "langchain_kb"
