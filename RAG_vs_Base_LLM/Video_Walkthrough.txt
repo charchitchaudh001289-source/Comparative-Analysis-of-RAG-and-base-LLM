@@ -1,0 +1,45 @@
+Video Link : https://onetru-my.sharepoint.com/personal/t00745094_mytru_ca/_layouts/15/stream.aspx?id=%2Fpersonal%2Ft00745094%5Fmytru%5Fca%2FDocuments%2FAttachments%2FProject%5FWalk%20Through%202%2Emov&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2Ef3f1a4cf%2D5fa4%2D4da7%2Da2b0%2Db8ce7fd06bb1&share=cQq%5FOyIUWZs8QoUQkKVxVML8EgUDSseZ8fV7Gsez%5Fen4Z0LgkA
+
+PIPELINE EXECUTION & FILE PATH GUIDE
+====================================
+
+0. GEMINI API KEY SETUP
+-----------------------
+- For security reasons, no API key is hardcoded into the repository.
+- You can get a free Gemini API key from Google AI Studio (https://aistudio.google.com/).
+- Please refer to the walkthrough video for instructions on setting up your `GEMINI_API_KEY` environment variable before running the scripts.
+
+
+1. RUNNING THE FULL BENCHMARK (All 148 Questions)
+-------------------------------------------------
+In `rag2.2.py`:
+- Change `DATASET_PATH` from `demoQ.json` to `final_question.json`.
+- Ensure `OUTPUT_PATH` matches `final_queryRun1.json` (the default input for downstream scripts).
+- You do NOT need to change any file paths in the remaining scripts (`evaluation_script2.2.py`, `Analysis.py`, or the charting script), as they are already configured for the final run.
+- Note on preserving existing results: If you do NOT want to overwrite the previously created `.json` results, change the output filename in each script and update the input filename accordingly in the next script. For example:
+  1. In `rag2.2.py`, change `OUTPUT_PATH` from `final_queryRun1.json` to `final_queryRun2.json`.
+  2. In `evaluation_script2.2.py`, change `INPUT_PATH` to `final_queryRun2.json` and change `OUTPUT_PATH` to a new name (e.g., `final_evaluation_results2.json`).
+  3. Continue this pattern for `Analysis.py` and the charting script by feeding each script the new output file from the previous step and saving to a new output filename.
+
+
+2. RUNNING THE DEMO (`demoQ.json`)
+----------------------------------
+WARNING: Running the demo without updating downstream output paths will overwrite your final benchmark files (such as `final_evaluation_results1.json`).
+
+Follow these steps in order:
+
+Step 1: `rag2.2.py`
+- Keep `DATASET_PATH` set to `demoQ.json`.
+- Keep `OUTPUT_PATH` set to `demoRun4.json`.
+
+Step 2: `evaluation_script2.2.py`
+- Change `INPUT_PATH` from `final_queryRun1.json` to `demoRun4.json`.
+- Change `OUTPUT_PATH` from `final_evaluation_results1.json` to a new filename (e.g., `demo_eval_results.json`) so you do not overwrite the final run.
+
+Step 3: `Analysis.py`
+- Update the input file path to the new output file from `evaluation_script2.2.py` (e.g., `demo_eval_results.json`).
+- Set a new output filename for the analysis results.
+
+Step 4: Chart Generation Script
+- Update the input file path to the new result file from `Analysis.py`.
+- Set a new output filename/path for the generated charts.
